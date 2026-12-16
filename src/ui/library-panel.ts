@@ -383,7 +383,7 @@ export function mountLibraryPanel(
           "input[data-testid='library-alias-input']"
         ) as HTMLInputElement | null;
         if (restoredInput !== null) {
-          if (focusedValue !== null) {
+          if (focusedValue !== null && focusedValue.trim().length > 0) {
             restoredInput.value = focusedValue;
           }
           restoredInput.focus();

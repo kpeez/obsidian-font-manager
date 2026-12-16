@@ -91,8 +91,8 @@ export class FontPicker {
     if (this.disposed || !this.popoverOpen) {
       return;
     }
-    const target = event.target;
-    if (target instanceof Node && this.element.contains(target)) {
+    const target = event.target as Node | null;
+    if (target !== null && typeof target === "object" && "nodeType" in target && this.element.contains(target)) {
       return;
     }
     this.closeInternal({ returnFocus: false });
@@ -471,6 +471,21 @@ export class FontPicker {
   private buildPopover(): void {
     const popover = makeElement("div", "fm-picker-popover");
     popover.setAttribute("data-testid", "font-picker-popover");
+    popover.addEventListener("keydown", (event) => {
+      if (event.target === input) {
+        return;
+      }
+      if (
+        event.key === "Escape" ||
+        event.key === "ArrowDown" ||
+        event.key === "ArrowUp" ||
+        event.key === "Home" ||
+        event.key === "End" ||
+        event.key === "Tab"
+      ) {
+        this.handleSearchKeydown(event);
+      }
+    });
 
     const searchRow = makeElement("div", "fm-picker-search-row");
     const searchIcon = makeElement("span", "fm-picker-search-icon");
@@ -679,15 +694,18 @@ export class FontPicker {
   private scheduleSearchRebuild(): void {
     this.searchGeneration += 1;
     const generation = this.searchGeneration;
-    if (this.searchRafId !== null && typeof cancelAnimationFrame === "function") {
-      cancelAnimationFrame(this.searchRafId);
+    const ownerWin = this.element.ownerDocument?.defaultView ?? (typeof window !== "undefined" ? window : null);
+    const raf = ownerWin?.requestAnimationFrame?.bind(ownerWin) ?? (typeof requestAnimationFrame === "function" ? requestAnimationFrame : null);
+    const cancelRaf = ownerWin?.cancelAnimationFrame?.bind(ownerWin) ?? (typeof cancelAnimationFrame === "function" ? cancelAnimationFrame : null);
+    if (this.searchRafId !== null && cancelRaf !== null) {
+      cancelRaf(this.searchRafId);
       this.searchRafId = null;
     }
-    if (typeof requestAnimationFrame !== "function") {
+    if (raf === null) {
       this.rebuildForSearch();
       return;
     }
-    this.searchRafId = requestAnimationFrame(() => {
+    this.searchRafId = raf(() => {
       this.searchRafId = null;
       if (generation !== this.searchGeneration) {
         return;
@@ -698,8 +716,10 @@ export class FontPicker {
 
   private cancelSearchRebuild(): void {
     this.searchGeneration += 1;
-    if (this.searchRafId !== null && typeof cancelAnimationFrame === "function") {
-      cancelAnimationFrame(this.searchRafId);
+    const ownerWin = this.element.ownerDocument?.defaultView ?? (typeof window !== "undefined" ? window : null);
+    const cancelRaf = ownerWin?.cancelAnimationFrame?.bind(ownerWin) ?? (typeof cancelAnimationFrame === "function" ? cancelAnimationFrame : null);
+    if (this.searchRafId !== null && cancelRaf !== null) {
+      cancelRaf(this.searchRafId);
       this.searchRafId = null;
     }
   }
@@ -894,7 +914,7 @@ export class FontPicker {
     }
     const rows = list.querySelectorAll('[data-testid="font-picker-option"]');
     rows.forEach((row) => {
-      if (!(row instanceof HTMLElement)) {
+      if (row.nodeType !== 1) {
         return;
       }
       const familyId = row.getAttribute("data-family-id") ?? "";
@@ -920,7 +940,7 @@ export class FontPicker {
         ? '[data-testid="font-picker-option"][data-family-id=""]'
         : `[data-testid="font-picker-option"][data-family-id="${familyId}"]`;
     const row = list.querySelector(selector);
-    return row instanceof HTMLElement ? row : null;
+    return row !== null && row.nodeType === 1 ? (row as HTMLElement) : null;
   }
 
   private updateActiveDescendant(): void {
@@ -959,7 +979,7 @@ export class FontPicker {
     if (family !== null) {
       specimen.textContent = previewText;
       this.styleSpecimen(specimen, family);
-      meta.textContent = familyMetaLine(family);
+      meta.textContent = `${family.effectiveName} · ${familyMetaLine(family)}`;
     } else {
       specimen.textContent = `${DEFAULT_FAMILY_LABEL} ${previewText}`;
       specimen.style.fontFamily = "";
@@ -1049,8 +1069,8 @@ export class FontPicker {
     const row = this.findRowByFamilyId(familyId);
     if (row !== null) {
       const specimen = row.querySelector(".fm-option-specimen");
-      if (specimen instanceof HTMLElement) {
-        specimen.style.fontFamily = state.kind === "ready" ? state.cssFamily : "";
+      if (specimen !== null && specimen.nodeType === 1) {
+        (specimen as HTMLElement).style.fontFamily = state.kind === "ready" ? state.cssFamily : "";
       }
     }
     if (this.highlightedFamilyId === familyId) {

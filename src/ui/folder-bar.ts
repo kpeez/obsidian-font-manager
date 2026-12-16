@@ -42,7 +42,7 @@ export function mountFolderBar(
   let disposed = false;
   let pendingOverride = false;
   let inputFocused = false;
-  let lastImmediateValue: string | null = null;
+  let lastImmediateValue: string | null = host.getSettings().fontsFolder;
 
   function ignoreRejection(run: () => Promise<unknown>): void {
     try {
@@ -207,7 +207,25 @@ export function mountFolderBar(
     () => {
       const files = fileInput.files;
       const selectedFiles = files === null ? [] : Array.from(files);
-      ignoreRejection(() => host.importFontFiles(selectedFiles));
+      ignoreRejection(async () => {
+        const result = await host.importFontFiles(selectedFiles);
+        const parts: string[] = [];
+        if (result.imported.length > 0) {
+          parts.push(`Imported ${result.imported.length}`);
+        }
+        if (result.skippedExisting.length > 0) {
+          parts.push(`${result.skippedExisting.length} existing skipped`);
+        }
+        if (result.skippedUnsupported.length > 0) {
+          parts.push(`${result.skippedUnsupported.length} unsupported skipped`);
+        }
+        if (result.failed.length > 0) {
+          parts.push(`${result.failed.length} failed`);
+        }
+        if (parts.length > 0) {
+          host.notify(`Font import: ${parts.join(", ")}.`);
+        }
+      });
       fileInput.value = "";
     },
     { signal }
@@ -269,8 +287,10 @@ export function mountFolderBar(
       if (disposed) {
         return;
       }
-      if (!inputFocused && document.activeElement !== input) {
-        input.value = host.getSettings().fontsFolder;
+      if (!inputFocused && (container.ownerDocument ?? document).activeElement !== input) {
+        const nextFolder = host.getSettings().fontsFolder;
+        input.value = nextFolder;
+        lastImmediateValue = nextFolder;
       }
       updateBadge();
       pendingOverride = false;

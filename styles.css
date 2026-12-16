@@ -477,6 +477,7 @@
 }
 
 .font-manager-settings .fm-picker-option:hover,
+.font-manager-settings .fm-picker-option[data-highlighted="true"],
 .font-manager-settings .fm-picker-option.is-highlighted {
   background: var(--background-modifier-hover);
 }

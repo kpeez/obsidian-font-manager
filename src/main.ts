@@ -99,6 +99,7 @@ export default class FontManagerPlugin extends Plugin implements FontHostPlugin 
   private scanner!: FontScanner;
   private controller!: PluginController;
   private activeWatchedFolder: string | null = null;
+  private readonly workspaceWindows = new Set<Window>();
 
   get fontManagerHost(): FontManagerHostPort {
     return this.controller;
@@ -112,7 +113,11 @@ export default class FontManagerPlugin extends Plugin implements FontHostPlugin 
   }
 
   detachSettingsWindow(win: Window | null): void {
-    if (win === null || (typeof window !== "undefined" && win === window)) {
+    if (
+      win === null ||
+      (typeof window !== "undefined" && win === window) ||
+      this.workspaceWindows.has(win)
+    ) {
       return;
     }
     void this.controller?.detachWindow(win);
@@ -154,16 +159,16 @@ export default class FontManagerPlugin extends Plugin implements FontHostPlugin 
         }
       },
       scanner: {
-        scan: async ({ fontsFolder, settings }) => {
+        scan: async ({ fontsFolder }) => {
           const snapshot = await this.scanner.scan(
             fontsFolder,
-            settings.aliases,
+            {},
             undefined,
             (updated) => {
               void this.controller.applyExternalSnapshot(updated);
             }
           );
-          this.refreshWatcher(fontsFolder, settings);
+          this.refreshWatcher(fontsFolder);
           return snapshot;
         }
       },
@@ -206,11 +211,13 @@ export default class FontManagerPlugin extends Plugin implements FontHostPlugin 
 
     this.registerEvent(
       this.app.workspace.on("window-open", (_workspaceWindow, win) => {
+        this.workspaceWindows.add(win);
         void this.controller.attachWindow(win);
       })
     );
     this.registerEvent(
       this.app.workspace.on("window-close", (_workspaceWindow, win) => {
+        this.workspaceWindows.delete(win);
         void this.controller.detachWindow(win);
       })
     );
@@ -222,16 +229,17 @@ export default class FontManagerPlugin extends Plugin implements FontHostPlugin 
 
   onunload(): void {
     this.activeWatchedFolder = null;
+    this.workspaceWindows.clear();
     this.scanner?.dispose();
     this.controller?.dispose();
   }
 
-  private refreshWatcher(fontsFolder: string, settings: PluginSettings): void {
+  private refreshWatcher(fontsFolder: string): void {
     if (this.activeWatchedFolder === fontsFolder) {
       return;
     }
     this.activeWatchedFolder = fontsFolder;
-    this.scanner.startWatching(fontsFolder, settings.aliases, (updated) => {
+    this.scanner.startWatching(fontsFolder, {}, (updated) => {
       void this.controller.applyExternalSnapshot(updated);
     });
   }
