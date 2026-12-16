@@ -1,24 +1,23 @@
-/*
-  Font Manager settings.
-  Calm card surfaces, generous vertical rhythm, and one accent reserved
-  for selection and focus. Colour comes only from Obsidian semantic
-  variables. No force flags: scope, specificity, and order carry this.
-*/
+/* Font Manager — Obsidian-native settings styles.
+ * Scoped strictly under .font-manager-settings with Obsidian semantic variables
+ * and zero important overrides. */
+
 .font-manager-settings {
   --fm-gap-xs: 4px;
   --fm-gap-s: 8px;
   --fm-gap-m: 12px;
   --fm-gap-l: 18px;
-  --fm-card-pad: 12px 14px;
+  --fm-card-pad: 14px 16px;
   --fm-card-bg: var(--background-secondary);
   --fm-card-border: 1px solid var(--background-modifier-border);
   --fm-card-radius: var(--radius-m);
   --fm-inset-radius: var(--radius-s);
-
-  display: block;
-  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--fm-gap-l);
   color: var(--text-normal);
-  font-size: var(--font-ui-small);
+  box-sizing: border-box;
+  max-width: 100%;
 }
 
 .font-manager-settings *,
@@ -27,445 +26,322 @@
   box-sizing: border-box;
 }
 
-.font-manager-settings > * + * {
-  margin-top: var(--fm-gap-l);
-}
-
-.font-manager-settings h2,
-.font-manager-settings h3 {
-  color: var(--text-normal);
-  font-weight: var(--font-semibold, 600);
-}
-
-.font-manager-settings button,
-.font-manager-settings input,
-.font-manager-settings textarea,
-.font-manager-settings select {
-  font-family: inherit;
-}
-
-/* Text inputs, search fields, and other form controls. */
-.font-manager-settings input[type="text"],
-.font-manager-settings input[type="search"] {
-  min-height: 32px;
-  padding: 6px 10px;
-  background: var(--background-primary);
-  border: 1px solid var(--background-modifier-border);
-  border-radius: var(--fm-inset-radius);
-  color: var(--text-normal);
-  font-size: var(--font-ui-small);
-}
-
-.font-manager-settings textarea {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  min-height: 64px;
-  padding: 8px 10px;
-  background: var(--background-primary);
-  border: 1px solid var(--background-modifier-border);
-  border-radius: var(--fm-inset-radius);
-  color: var(--text-normal);
-  font-size: var(--font-ui-small);
-  line-height: 1.5;
-}
-
-.font-manager-settings select {
-  min-height: 32px;
-  min-width: 0;
-  max-width: 100%;
-  padding: 5px 8px;
-  background: var(--background-primary);
-  border: 1px solid var(--background-modifier-border);
-  border-radius: var(--fm-inset-radius);
-  color: var(--text-normal);
-  font-size: var(--font-ui-small);
-}
-
-.font-manager-settings input::placeholder,
-.font-manager-settings textarea::placeholder {
-  color: var(--text-faint);
-}
-
-.font-manager-settings input[type="text"]:disabled,
-.font-manager-settings input[type="search"]:disabled {
-  opacity: 0.55;
-  color: var(--text-faint);
-  cursor: default;
-}
-
-.font-manager-settings input[type="checkbox"] {
-  accent-color: var(--interactive-accent);
-  flex: none;
-}
-
-/* Onboarding. */
-.font-manager-settings .fm-onboarding-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fm-gap-s);
-  min-width: 0;
-  padding: var(--fm-card-pad);
-  background: var(--fm-card-bg);
-  border: var(--fm-card-border);
-  border-radius: var(--radius-l);
-  color: var(--text-normal);
-}
-
-.font-manager-settings .fm-onboarding-title {
-  margin: 0;
-  color: var(--text-normal);
-  font-size: var(--font-ui-small);
-  font-weight: var(--font-semibold, 600);
-  line-height: 1.4;
-}
-
-.font-manager-settings .fm-onboarding-card h2,
-.font-manager-settings .fm-onboarding-card h3 {
-  margin: 0;
-  color: var(--text-normal);
-  font-size: var(--font-ui-small);
-  font-weight: var(--font-semibold, 600);
-  line-height: 1.4;
-}
-
-.font-manager-settings .fm-onboarding-steps {
-  margin: 0;
-  padding-left: 20px;
-  color: var(--text-muted);
-  font-size: var(--font-ui-small);
-  line-height: 1.55;
-  min-width: 0;
-}
-
-.font-manager-settings .fm-onboarding-steps li + li {
-  margin-top: var(--fm-gap-xs);
-}
-
-.font-manager-settings .fm-onboarding-dismiss,
-.font-manager-settings .fm-onboarding-restore {
+.font-manager-settings .fm-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  align-self: flex-start;
-  min-height: 32px;
-  padding: 5px 10px;
-  background: transparent;
-  border: 1px solid var(--background-modifier-border);
-  border-radius: var(--fm-inset-radius);
-  color: var(--text-muted);
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: currentColor;
+}
+
+.font-manager-settings .fm-icon svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
+
+/* Shared section headings */
+.font-manager-settings .fm-section-heading,
+.font-manager-settings .fm-library-heading {
+  margin: 0 0 var(--fm-gap-s) 0;
+  font-size: var(--font-ui-medium, 15px);
+  font-weight: var(--font-semibold, 600);
+  color: var(--text-normal);
+  letter-spacing: -0.01em;
+}
+
+/* Shared button primitives inside settings root */
+.font-manager-settings button {
+  font-family: inherit;
   font-size: var(--font-ui-small);
+  line-height: 1.25;
+  color: var(--text-normal);
+  background: var(--background-primary);
+  border: var(--fm-card-border);
+  border-radius: var(--fm-inset-radius);
+  padding: 6px 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   cursor: pointer;
+  white-space: nowrap;
+  box-shadow: none;
   transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
 }
 
-.font-manager-settings .fm-onboarding-dismiss:hover,
+.font-manager-settings button:hover:not(:disabled) {
+  background: var(--background-modifier-hover);
+  border-color: var(--text-faint);
+}
+
+.font-manager-settings button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.font-manager-settings button:focus-visible,
+.font-manager-settings input:focus-visible,
+.font-manager-settings [tabindex="0"]:focus-visible,
+.font-manager-settings summary:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+}
+
+.font-manager-settings input[type="text"],
+.font-manager-settings input[type="search"],
+.font-manager-settings input:not([type]) {
+  font-family: inherit;
+  font-size: var(--font-ui-small);
+  color: var(--text-normal);
+  background: var(--background-primary);
+  border: var(--fm-card-border);
+  border-radius: var(--fm-inset-radius);
+  padding: 6px 10px;
+  line-height: 1.35;
+  min-height: 32px;
+  transition: border-color 120ms ease;
+}
+
+.font-manager-settings input[type="text"]:hover,
+.font-manager-settings input[type="search"]:hover {
+  border-color: var(--text-faint);
+}
+
+/* 1. Collapsible onboarding card */
+.font-manager-settings .fm-onboarding {
+  display: flex;
+  flex-direction: column;
+}
+
+.font-manager-settings .fm-onboarding-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: var(--fm-gap-s) var(--fm-gap-m);
+  padding: var(--fm-card-pad);
+  background: var(--fm-card-bg);
+  border: var(--fm-card-border);
+  border-left: 3px solid var(--interactive-accent);
+  border-radius: var(--fm-card-radius);
+}
+
+.font-manager-settings .fm-onboarding-card > h3 {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+  font-size: var(--font-ui-medium, 14px);
+  font-weight: var(--font-semibold, 600);
+  color: var(--text-normal);
+}
+
+.font-manager-settings .fm-onboarding-card > button[data-testid="onboarding-dismiss"] {
+  grid-column: 2;
+  grid-row: 1;
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-muted);
+  padding: 3px 8px;
+  font-size: var(--font-ui-smaller);
+}
+
+.font-manager-settings .fm-onboarding-card > button[data-testid="onboarding-dismiss"]:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.font-manager-settings .fm-onboarding-card > ol {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.font-manager-settings .fm-onboarding-restore {
+  align-self: flex-start;
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-muted);
+  padding: 4px 8px;
+  font-size: var(--font-ui-smaller);
+}
+
 .font-manager-settings .fm-onboarding-restore:hover {
   background: var(--background-modifier-hover);
   color: var(--text-normal);
 }
 
-.font-manager-settings .fm-onboarding-restore {
-  margin-top: var(--fm-gap-s);
-}
-
-/* Generic plugin-owned buttons. */
-.font-manager-settings .fm-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--fm-gap-xs);
-  min-height: 32px;
-  padding: 6px 12px;
-  background: var(--background-primary);
-  border: 1px solid var(--background-modifier-border);
-  border-radius: var(--fm-inset-radius);
-  color: var(--text-normal);
-  font-size: var(--font-ui-small);
-  cursor: pointer;
-  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
-}
-
-.font-manager-settings .fm-btn:hover {
-  background: var(--background-modifier-hover);
-}
-
-.font-manager-settings .fm-btn-primary {
-  background: var(--interactive-accent);
-  border-color: var(--interactive-accent);
-  color: var(--text-on-accent);
-  font-weight: var(--font-semibold, 600);
-}
-
-.font-manager-settings .fm-btn-primary:hover {
-  background: color-mix(in srgb, var(--interactive-accent) 88%, var(--text-normal));
-  border-color: color-mix(in srgb, var(--interactive-accent) 88%, var(--text-normal));
-}
-
-.font-manager-settings .fm-btn:disabled,
-.font-manager-settings .fm-btn-primary:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
-
-.font-manager-settings button:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
-
-.font-manager-settings .fm-icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  min-width: 32px;
-  min-height: 32px;
-  padding: 6px 8px;
-  background: var(--background-primary);
-  border: 1px solid var(--background-modifier-border);
-  border-radius: var(--fm-inset-radius);
-  color: var(--text-muted);
-  cursor: pointer;
-  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
-}
-
-.font-manager-settings .fm-icon-btn:hover {
-  background: var(--background-modifier-hover);
-  color: var(--text-normal);
-}
-
-.font-manager-settings .fm-icon-btn:disabled {
-  opacity: 0.55;
-  color: var(--text-faint);
-  cursor: default;
-}
-
-.font-manager-settings .fm-icon-btn svg {
-  width: 16px;
-  height: 16px;
-  flex: none;
-  color: currentColor;
-}
-
-/* Folder bar. */
+/* 2. Single-row Fonts folder bar */
 .font-manager-settings .fm-folder-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--fm-gap-s);
-  min-width: 0;
-  padding: var(--fm-card-pad);
+  padding: 12px 14px;
   background: var(--fm-card-bg);
   border: var(--fm-card-border);
   border-radius: var(--fm-card-radius);
 }
 
-.font-manager-settings .fm-folder-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--fm-gap-s);
-  flex: 1 1 220px;
-  min-width: 0;
-}
-
-.font-manager-settings .fm-folder-input {
-  flex: 1 1 180px;
-  min-width: 0;
-}
-
-.font-manager-settings .fm-folder-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--fm-gap-xs);
-  flex: none;
-  max-width: 100%;
-  padding: 2px 8px;
-  overflow: hidden;
-  background: var(--background-primary);
-  border: 1px solid var(--background-modifier-border);
-  border-radius: 999px;
-  color: var(--text-muted);
-  font-size: var(--font-ui-smaller);
+.font-manager-settings .fm-folder-bar > label {
+  font-size: var(--font-ui-small);
   font-weight: var(--font-semibold, 600);
-  line-height: 1.5;
+  color: var(--text-normal);
+  margin-right: 2px;
   white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
-.font-manager-settings .fm-folder-actions {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--fm-gap-xs);
-  flex: none;
-  min-width: 0;
-}
-
-.font-manager-settings .fm-folder-status {
-  flex-basis: 100%;
-  min-width: 0;
-  color: var(--text-muted);
+.font-manager-settings .fm-folder-bar > input[data-testid="fonts-folder-input"] {
+  flex: 1 1 200px;
+  min-width: 140px;
+  font-family: var(--font-monospace);
   font-size: var(--font-ui-smaller);
-  line-height: 1.5;
-  overflow-wrap: anywhere;
 }
 
-.font-manager-settings .fm-folder-status:empty {
+.font-manager-settings .fm-folder-bar > span[data-testid="fonts-folder-path-badge"] {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: var(--font-semibold, 600);
+  color: var(--interactive-accent);
+  background: color-mix(in srgb, var(--interactive-accent) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--interactive-accent) 28%, transparent);
+  white-space: nowrap;
+}
+
+.font-manager-settings .fm-folder-bar > button[data-testid="fonts-folder-open"],
+.font-manager-settings .fm-folder-bar > button[data-testid="fonts-folder-reload"] {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--text-muted);
+}
+
+.font-manager-settings .fm-folder-bar > button[data-testid="fonts-folder-open"]:hover:not(:disabled),
+.font-manager-settings .fm-folder-bar > button[data-testid="fonts-folder-reload"]:hover:not(:disabled) {
+  color: var(--text-normal);
+}
+
+.font-manager-settings .fm-folder-bar > span[data-testid="fonts-folder-reload-state"] {
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.font-manager-settings .fm-folder-bar > span[data-state="error"] {
+  color: var(--text-error, var(--text-warning, #e05252));
+  font-weight: var(--font-semibold, 600);
+}
+
+.font-manager-settings .fm-folder-bar > span[data-state="scanning"],
+.font-manager-settings .fm-folder-bar > span[data-state="pending"] {
+  color: var(--interactive-accent);
+}
+
+.font-manager-settings .fm-folder-bar input[type="file"] {
   display: none;
 }
 
-.font-manager-settings .fm-folder-status[data-state="warning"],
-.font-manager-settings .fm-folder-status[data-kind="warning"],
-.font-manager-settings .fm-folder-status[data-warning="true"] {
-  color: var(--text-warning);
+/* 3. Role pickers & Google-Fonts-style popover */
+.font-manager-settings section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fm-gap-m);
 }
 
-/* Badges shared by triggers, options, and library rows. */
-.font-manager-settings .fm-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--fm-gap-xs);
-  flex: none;
-  max-width: 100%;
-  padding: 1px 7px;
-  overflow: hidden;
-  background: transparent;
-  border: 1px solid var(--background-modifier-border);
-  border-radius: 999px;
-  color: var(--text-muted);
-  font-size: var(--font-ui-smaller);
-  font-weight: var(--font-semibold, 600);
-  line-height: 1.5;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-/* Role picker: label, trigger, and inline actions. */
 .font-manager-settings .fm-role-picker {
   position: relative;
-  margin-top: var(--fm-gap-l);
-  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
-.font-manager-settings [data-testid="role-picker"] {
-  position: relative;
-  margin-top: var(--fm-gap-l);
-  min-width: 0;
-}
-
-.font-manager-settings .fm-role-picker:focus-within,
-.font-manager-settings [data-testid="role-picker"]:focus-within {
-  z-index: 30;
-}
-
-.font-manager-settings .fm-picker-label {
-  display: block;
-  margin-bottom: var(--fm-gap-xs);
-  color: var(--text-normal);
-  font-size: var(--font-ui-small);
+.font-manager-settings .fm-role-picker-label {
+  font-size: var(--font-ui-smaller);
   font-weight: var(--font-semibold, 600);
-  line-height: 1.4;
-}
-
-.font-manager-settings .fm-role-picker label {
-  display: block;
-  margin-bottom: var(--fm-gap-xs);
-  color: var(--text-normal);
-  font-weight: var(--font-semibold, 600);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .font-manager-settings .fm-picker-trigger {
   display: flex;
   align-items: center;
-  gap: var(--fm-gap-s);
+  gap: var(--fm-gap-m);
   width: 100%;
-  min-width: 0;
-  min-height: 40px;
-  padding: 8px 10px;
-  background: var(--background-primary);
-  border: 1px solid var(--background-modifier-border);
-  border-radius: var(--fm-inset-radius);
-  color: var(--text-normal);
-  font-size: var(--font-ui-small);
-  text-align: left;
+  padding: 12px 14px;
+  background: var(--fm-card-bg);
+  border: var(--fm-card-border);
+  border-radius: var(--fm-card-radius);
   cursor: pointer;
-  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  min-height: 54px;
+  transition: border-color 120ms ease, background-color 120ms ease;
 }
 
 .font-manager-settings .fm-picker-trigger:hover {
-  background: var(--background-modifier-hover);
+  border-color: var(--text-faint);
+  background: color-mix(in srgb, var(--background-modifier-hover) 55%, var(--fm-card-bg));
 }
 
 .font-manager-settings .fm-picker-trigger[aria-expanded="true"] {
   border-color: var(--interactive-accent);
 }
 
-.font-manager-settings .fm-picker-trigger:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
-
-.font-manager-settings .fm-picker-trigger[aria-disabled="true"] {
-  opacity: 0.55;
-  color: var(--text-faint);
-  cursor: default;
-}
-
-.font-manager-settings .fm-picker-trigger svg {
-  width: 16px;
-  height: 16px;
-  flex: none;
-  color: var(--text-muted);
-}
-
-.font-manager-settings .fm-picker-specimen,
-.font-manager-settings .fm-option-specimen {
-  display: block;
+.font-manager-settings .fm-picker-specimen {
   flex: 1 1 auto;
   min-width: 0;
-  overflow: hidden;
-  color: var(--text-normal);
+  font-size: 16px;
   line-height: 1.4;
-  white-space: nowrap;
+  color: var(--text-normal);
+  overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.font-manager-settings .fm-picker-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+  max-width: 44%;
 }
 
 .font-manager-settings .fm-picker-family-name {
-  display: block;
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  color: var(--text-normal);
+  font-size: var(--font-ui-small);
   font-weight: var(--font-semibold, 600);
-  white-space: nowrap;
+  color: var(--text-normal);
+  overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
 }
 
 .font-manager-settings .fm-picker-badges {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--fm-gap-xs);
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
 }
 
 .font-manager-settings .fm-picker-clear {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  min-width: 32px;
-  min-height: 32px;
-  padding: 5px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-color: transparent;
   background: transparent;
-  border: 1px solid transparent;
-  border-radius: var(--radius-s);
   color: var(--text-muted);
-  cursor: pointer;
-  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  flex-shrink: 0;
 }
 
 .font-manager-settings .fm-picker-clear:hover {
@@ -473,623 +349,504 @@
   color: var(--text-normal);
 }
 
-.font-manager-settings .fm-picker-clear svg {
-  width: 16px;
-  height: 16px;
-  flex: none;
-  color: currentColor;
+.font-manager-settings .fm-picker-chevron {
+  color: var(--text-muted);
+  flex-shrink: 0;
 }
 
-/* Picker popover: search, filters, preview strip, then the option list. */
+/* Popover panel */
 .font-manager-settings .fm-picker-popover {
   position: absolute;
-  top: calc(100% + var(--fm-gap-xs));
+  top: calc(100% + 6px);
   left: 0;
-  z-index: 30;
+  right: 0;
+  z-index: 40;
   display: flex;
   flex-direction: column;
-  width: 100%;
-  max-width: 100%;
-  max-height: 420px;
-  min-width: 0;
-  padding: var(--fm-gap-s);
-  background: var(--background-secondary);
+  gap: 10px;
+  padding: 12px;
+  background: var(--background-primary);
   border: 1px solid var(--background-modifier-border);
-  border-radius: var(--radius-m);
+  border-radius: var(--fm-card-radius);
   box-shadow: var(--shadow-s);
-  color: var(--text-normal);
 }
 
 .font-manager-settings .fm-picker-search-row {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: var(--fm-gap-xs);
-  margin-bottom: var(--fm-gap-s);
-  min-width: 0;
-}
-
-.font-manager-settings .fm-picker-search {
-  flex: 1 1 auto;
   width: 100%;
-  min-width: 0;
 }
 
-.font-manager-settings .fm-filter-pills {
+.font-manager-settings .fm-picker-search-icon {
+  position: absolute;
+  left: 10px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.font-manager-settings .fm-picker-search-row input.fm-picker-search-input {
+  width: 100%;
+  padding-left: 34px;
+  background: var(--background-secondary);
+}
+
+.font-manager-settings .fm-picker-filters {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--fm-gap-xs);
-  margin-bottom: var(--fm-gap-s);
-  min-width: 0;
+  gap: 6px;
 }
 
-.font-manager-settings .fm-filter-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 28px;
-  padding: 3px 10px;
-  background: var(--background-primary);
-  border: 1px solid var(--background-modifier-border);
+.font-manager-settings .fm-picker-filter-pill {
+  padding: 4px 10px;
   border-radius: 999px;
-  color: var(--text-muted);
   font-size: var(--font-ui-smaller);
-  cursor: pointer;
-  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  color: var(--text-muted);
 }
 
-.font-manager-settings .fm-filter-pill:hover {
-  background: var(--background-modifier-hover);
+.font-manager-settings .fm-picker-filter-pill:hover {
   color: var(--text-normal);
+  background: var(--background-modifier-hover);
 }
 
-.font-manager-settings .fm-filter-pill[aria-pressed="true"] {
+.font-manager-settings .fm-picker-filter-pill[aria-pressed="true"],
+.font-manager-settings .fm-picker-filter-pill[aria-checked="true"],
+.font-manager-settings .fm-picker-filter-pill.is-active {
   background: var(--interactive-accent);
   border-color: var(--interactive-accent);
   color: var(--text-on-accent);
-  font-weight: var(--font-semibold, 600);
 }
 
+/* Live hover/keyboard preview strip */
 .font-manager-settings .fm-picker-preview {
   display: flex;
   flex-direction: column;
-  gap: var(--fm-gap-xs);
-  min-width: 0;
-  margin-bottom: var(--fm-gap-s);
-  padding: var(--fm-card-pad);
-  background: var(--background-primary);
-  border: 1px solid var(--background-modifier-border);
+  gap: 4px;
+  padding: 12px 14px;
+  background: var(--background-secondary);
+  border: var(--fm-card-border);
   border-radius: var(--fm-inset-radius);
+  min-height: 64px;
 }
 
 .font-manager-settings .fm-picker-preview-specimen {
+  font-size: 19px;
+  line-height: 1.35;
   color: var(--text-normal);
-  font-size: 1.35em;
-  line-height: 1.45;
-  white-space: normal;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .font-manager-settings .fm-picker-preview-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--fm-gap-xs) var(--fm-gap-s);
-  min-width: 0;
+  font-size: 11px;
   color: var(--text-muted);
-  font-size: var(--font-ui-smaller);
-  line-height: 1.5;
-  overflow-wrap: anywhere;
 }
 
+/* Options listbox */
 .font-manager-settings .fm-picker-options {
   display: flex;
   flex-direction: column;
-  gap: var(--fm-gap-xs);
-  min-width: 0;
-  max-height: 280px;
-  margin: 0;
-  padding: 2px;
+  gap: 2px;
+  max-height: 300px;
   overflow-y: auto;
-  overscroll-behavior: contain;
-  list-style: none;
+  padding-right: 2px;
 }
 
 .font-manager-settings .fm-picker-option {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
   align-items: center;
-  gap: var(--fm-gap-s);
-  width: 100%;
-  min-width: 0;
-  min-height: 40px;
-  padding: 6px 8px;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: var(--radius-s);
-  color: var(--text-normal);
-  font-size: var(--font-ui-small);
-  text-align: left;
+  gap: var(--fm-gap-m);
+  padding: 9px 10px;
+  min-height: 46px;
+  border-radius: var(--fm-inset-radius);
   cursor: pointer;
   content-visibility: auto;
-  contain-intrinsic-size: 56px;
-  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  contain-intrinsic-size: 46px;
+  transition: background-color 80ms ease;
 }
 
-.font-manager-settings .fm-picker-option:hover {
+.font-manager-settings .fm-picker-option-default {
+  grid-template-columns: 1fr auto;
+  border-bottom: 1px solid var(--background-modifier-border);
+  border-radius: var(--fm-inset-radius) var(--fm-inset-radius) 0 0;
+  margin-bottom: 4px;
+}
+
+.font-manager-settings .fm-picker-option:hover,
+.font-manager-settings .fm-picker-option.is-highlighted {
   background: var(--background-modifier-hover);
 }
 
 .font-manager-settings .fm-picker-option[aria-selected="true"] {
-  background: var(--background-modifier-hover);
-  border-color: var(--background-modifier-border);
+  background: color-mix(in srgb, var(--interactive-accent) 12%, transparent);
 }
 
-.font-manager-settings .fm-picker-option svg {
-  width: 16px;
-  height: 16px;
-  flex: none;
-  color: var(--interactive-accent);
-}
-
-.font-manager-settings .fm-picker-option:disabled,
-.font-manager-settings .fm-picker-option[aria-disabled="true"] {
-  opacity: 0.55;
-  color: var(--text-faint);
-  cursor: default;
+.font-manager-settings .fm-option-specimen {
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--text-normal);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
 }
 
 .font-manager-settings .fm-option-name {
-  display: block;
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  color: var(--text-normal);
+  font-size: var(--font-ui-small);
   font-weight: var(--font-semibold, 600);
-  line-height: 1.4;
+  color: var(--text-normal);
   white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
 .font-manager-settings .fm-option-meta {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
+  font-size: 11px;
   color: var(--text-muted);
-  font-size: var(--font-ui-smaller);
-  line-height: 1.4;
   white-space: nowrap;
-  text-overflow: ellipsis;
+}
+
+.font-manager-settings .fm-option-check {
+  color: var(--interactive-accent);
+  width: 16px;
+  display: inline-flex;
+  justify-content: center;
 }
 
 .font-manager-settings .fm-picker-empty {
-  min-width: 0;
-  padding: var(--fm-gap-l) var(--fm-gap-m);
-  color: var(--text-muted);
-  font-size: var(--font-ui-small);
-  line-height: 1.5;
+  padding: 20px 12px;
   text-align: center;
-  overflow-wrap: anywhere;
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
 }
 
-/* Installed font library. */
+.font-manager-settings .fm-picker-sentinel {
+  height: 1px;
+  flex-shrink: 0;
+}
+
+/* Loading skeleton shimmer for lazy specimens */
+.font-manager-settings .is-specimen-loading {
+  color: transparent;
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--background-modifier-hover) 25%,
+    color-mix(in srgb, var(--text-normal) 8%, var(--background-modifier-hover)) 50%,
+    var(--background-modifier-hover) 75%
+  );
+  background-size: 200% 100%;
+  animation: fm-shimmer 1.1s ease-in-out infinite;
+}
+
+@keyframes fm-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* 4. Font Library & Per-Note CSS panel */
 .font-manager-settings .fm-library {
   display: flex;
   flex-direction: column;
-  gap: var(--fm-gap-xs);
-  margin-top: var(--fm-gap-l);
-  min-width: 0;
-}
-
-.font-manager-settings .fm-library-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
   gap: var(--fm-gap-s);
-  min-width: 0;
-  margin: 0;
-  color: var(--text-normal);
-  font-size: var(--font-ui-small);
-  font-weight: var(--font-semibold, 600);
-  line-height: 1.4;
 }
 
-.font-manager-settings .fm-library-filter {
+.font-manager-settings .fm-library-filter-input {
   width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  margin-bottom: var(--fm-gap-s);
+  margin-bottom: 4px;
+}
+
+.font-manager-settings .fm-library-empty-warning {
+  padding: var(--fm-card-pad);
+  background: var(--fm-card-bg);
+  border: var(--fm-card-border);
+  border-left: 3px solid var(--text-warning, #e5a00d);
+  border-radius: var(--fm-card-radius);
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+}
+
+.font-manager-settings .fm-library-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .font-manager-settings .fm-library-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--fm-gap-s);
-  min-width: 0;
-  padding: var(--fm-gap-s) var(--fm-gap-m);
+  gap: 8px 10px;
+  padding: 11px 14px;
   background: var(--fm-card-bg);
   border: var(--fm-card-border);
   border-radius: var(--fm-card-radius);
-  color: var(--text-normal);
 }
 
 .font-manager-settings .fm-library-row-name {
-  flex: 1 1 160px;
-  min-width: 0;
-  overflow: hidden;
-  color: var(--text-normal);
+  font-size: var(--font-ui-small);
   font-weight: var(--font-semibold, 600);
-  line-height: 1.4;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.font-manager-settings .fm-library-alias {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  color: var(--text-muted);
-  font-size: var(--font-ui-smaller);
-  line-height: 1.4;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.font-manager-settings .fm-library-badges {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--fm-gap-xs);
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.font-manager-settings .fm-copy-group {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--fm-gap-xs);
-  flex: none;
-  min-width: 0;
-}
-
-.font-manager-settings .fm-copy-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--fm-gap-xs);
-  min-width: 32px;
-  min-height: 32px;
-  padding: 4px 8px;
-  background: var(--background-primary);
-  border: 1px solid var(--background-modifier-border);
-  border-radius: var(--radius-s);
-  color: var(--text-muted);
-  font-size: var(--font-ui-smaller);
-  cursor: pointer;
-  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
-}
-
-.font-manager-settings .fm-copy-btn:hover {
-  background: var(--background-modifier-hover);
   color: var(--text-normal);
+  min-width: 130px;
+  flex: 0 1 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.font-manager-settings .fm-copy-btn svg {
-  width: 16px;
-  height: 16px;
-  flex: none;
-  color: currentColor;
+.font-manager-settings .fm-library-alias-input {
+  flex: 1 1 150px;
+  min-width: 120px;
+  max-width: 220px;
+  font-size: var(--font-ui-smaller);
 }
 
-/*
-  Switch. The knob is drawn with a generated box so a bare control with
-  this class needs no inner element. Checked state uses aria-checked.
-*/
+.font-manager-settings .fm-library-row-badges {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  margin-right: auto;
+}
+
+.font-manager-settings .fm-copy-button {
+  padding: 4px 9px;
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+  background: var(--background-primary);
+}
+
+.font-manager-settings .fm-copy-button:hover {
+  color: var(--text-normal);
+  background: var(--background-modifier-hover);
+}
+
+/* Clean accessible toggle switch */
 .font-manager-settings .fm-switch {
-  position: relative;
   display: inline-flex;
   align-items: center;
-  flex: none;
-  min-width: 36px;
-  min-height: 22px;
-  padding: 2px;
-  accent-color: var(--interactive-accent);
-  background: var(--background-primary);
-  border: 1px solid var(--background-modifier-border);
-  border-radius: 999px;
+  gap: 8px;
+  font-size: var(--font-ui-smaller);
   color: var(--text-muted);
   cursor: pointer;
-  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  user-select: none;
+  white-space: nowrap;
 }
 
-.font-manager-settings .fm-switch::after {
+.font-manager-settings .fm-switch input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 34px;
+  height: 19px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--background-modifier-border);
+  border: 1px solid var(--background-modifier-border);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.font-manager-settings .fm-switch input[type="checkbox"]::after {
   content: "";
-  width: 16px;
-  height: 16px;
-  flex: none;
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 13px;
+  height: 13px;
   border-radius: 50%;
-  background: var(--text-muted);
-  transition: transform 120ms ease, background-color 120ms ease;
+  background: var(--background-primary);
+  transition: transform 140ms ease;
 }
 
-.font-manager-settings .fm-switch[aria-checked="true"] {
+.font-manager-settings .fm-switch input[type="checkbox"]:checked {
   background: var(--interactive-accent);
   border-color: var(--interactive-accent);
 }
 
-.font-manager-settings .fm-switch[aria-checked="true"]::after {
-  background: var(--text-on-accent);
-  transform: translateX(14px);
+.font-manager-settings .fm-switch input[type="checkbox"]:checked::after {
+  transform: translateX(15px);
 }
 
-.font-manager-settings .fm-switch:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
-
-/* Advanced settings and diagnostics. */
+/* 5. Collapsed Advanced panel & diagnostics */
 .font-manager-settings .fm-advanced {
-  margin-top: var(--fm-gap-l);
-  min-width: 0;
-  padding-top: var(--fm-gap-m);
-  border-top: 1px solid var(--background-modifier-border);
-}
-
-.font-manager-settings details {
-  min-width: 0;
+  background: var(--fm-card-bg);
+  border: var(--fm-card-border);
+  border-radius: var(--fm-card-radius);
+  overflow: visible;
 }
 
 .font-manager-settings .fm-advanced-summary {
-  min-height: 32px;
-  padding: 6px 8px;
-  border-radius: var(--radius-s);
-  color: var(--text-normal);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
   font-size: var(--font-ui-small);
   font-weight: var(--font-semibold, 600);
-  cursor: pointer;
-}
-
-.font-manager-settings summary {
-  min-height: 32px;
-  padding: 6px 8px;
-  border-radius: var(--radius-s);
   color: var(--text-normal);
-  font-size: var(--font-ui-small);
-  font-weight: var(--font-semibold, 600);
   cursor: pointer;
+  list-style: none;
+  user-select: none;
 }
 
-.font-manager-settings .fm-advanced-summary:hover,
-.font-manager-settings summary:hover {
-  background: var(--background-modifier-hover);
+.font-manager-settings .fm-advanced-summary::-webkit-details-marker {
+  display: none;
 }
 
-.font-manager-settings summary::marker {
+.font-manager-settings .fm-advanced-summary::before {
+  content: "▸";
+  font-size: 12px;
   color: var(--text-muted);
+  transition: transform 120ms ease;
+}
+
+.font-manager-settings .fm-advanced[open] > .fm-advanced-summary::before {
+  transform: rotate(90deg);
 }
 
 .font-manager-settings .fm-advanced-body {
   display: flex;
   flex-direction: column;
-  gap: var(--fm-gap-s);
-  min-width: 0;
-  padding-top: var(--fm-gap-s);
+  gap: var(--fm-gap-m);
+  padding: 4px 14px 16px 14px;
+  border-top: 1px solid var(--background-modifier-border);
 }
 
 .font-manager-settings .fm-advanced-row {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--fm-gap-s) var(--fm-gap-m);
-  min-width: 0;
-  padding: var(--fm-gap-xs) 0;
-  color: var(--text-normal);
-  font-size: var(--font-ui-small);
+  justify-content: space-between;
+  gap: var(--fm-gap-m);
+  padding-top: 6px;
 }
 
-.font-manager-settings .fm-advanced-row > * {
-  min-width: 0;
+.font-manager-settings .fm-advanced-row > label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--font-ui-small);
+  color: var(--text-normal);
+  cursor: pointer;
+}
+
+.font-manager-settings .fm-advanced-row > label input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--interactive-accent);
+  margin: 0;
+  cursor: pointer;
+}
+
+.font-manager-settings .fm-specimen-text-input {
+  flex: 1 1 260px;
+  max-width: 460px;
+}
+
+.font-manager-settings .fm-advanced-fallback {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .font-manager-settings .fm-diagnostics {
-  max-width: 100%;
-  min-width: 0;
-  margin: 0;
-  padding: var(--fm-card-pad);
-  overflow-wrap: anywhere;
-  background: var(--fm-card-bg);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--background-primary);
   border: var(--fm-card-border);
   border-radius: var(--fm-inset-radius);
+}
+
+.font-manager-settings .fm-diagnostics-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.font-manager-settings .fm-diagnostics-label {
+  font-size: 11px;
   color: var(--text-muted);
-  font-size: var(--font-ui-smaller);
-  line-height: 1.55;
-  white-space: pre-wrap;
-  list-style: none;
 }
 
-/* Keyboard focus on every plugin control. */
-.font-manager-settings button:focus-visible,
-.font-manager-settings input:focus-visible,
-.font-manager-settings textarea:focus-visible,
-.font-manager-settings select:focus-visible,
-.font-manager-settings summary:focus-visible,
-.font-manager-settings .fm-btn:focus-visible,
-.font-manager-settings .fm-btn-primary:focus-visible,
-.font-manager-settings .fm-icon-btn:focus-visible,
-.font-manager-settings .fm-picker-trigger:focus-visible,
-.font-manager-settings .fm-picker-clear:focus-visible,
-.font-manager-settings .fm-picker-search:focus-visible,
-.font-manager-settings .fm-filter-pill:focus-visible,
-.font-manager-settings .fm-picker-option:focus-visible,
-.font-manager-settings .fm-folder-input:focus-visible,
-.font-manager-settings .fm-copy-btn:focus-visible,
-.font-manager-settings .fm-switch:focus-visible,
-.font-manager-settings .fm-onboarding-dismiss:focus-visible,
-.font-manager-settings .fm-onboarding-restore:focus-visible,
-.font-manager-settings .fm-advanced-summary:focus-visible,
-.font-manager-settings .fm-library-filter:focus-visible {
-  outline: 2px solid var(--interactive-accent);
-  outline-offset: 2px;
+.font-manager-settings .fm-diagnostics-row > span:last-child {
+  font-family: var(--font-monospace);
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-semibold, 600);
+  color: var(--text-normal);
 }
 
-/* Hidden elements stay hidden where a component sets its own display. */
-.font-manager-settings [hidden] {
-  display: none;
-}
-
-.font-manager-settings .fm-picker-popover[hidden],
-.font-manager-settings .fm-picker-clear[hidden],
-.font-manager-settings .fm-picker-preview[hidden],
-.font-manager-settings .fm-picker-empty[hidden],
-.font-manager-settings .fm-onboarding-card[hidden] {
-  display: none;
-}
-
-/*
-  Loading specimen. The text stays readable in the inherited font; the
-  moving gradient is a hint that the real font has not loaded yet.
-*/
-.font-manager-settings .fm-loading {
-  border-radius: var(--radius-s);
-  background-image: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--text-normal) 6%, transparent) 50%, transparent 70%);
-  background-size: 200% 100%;
-  animation: fm-shimmer 1400ms ease-in-out infinite;
-}
-
-@keyframes fm-shimmer {
-  from {
-    background-position: 120% 0;
-  }
-  to {
-    background-position: -120% 0;
-  }
-}
-
-/* Narrow panes: wrap instead of overflowing, with 32px touch targets. */
+/* Mobile responsive rules (<600px) */
 @media (max-width: 600px) {
-  .font-manager-settings .fm-folder-bar {
-    flex-wrap: wrap;
-  }
-
-  .font-manager-settings .fm-folder-row {
+  .font-manager-settings .fm-folder-bar > input[data-testid="fonts-folder-input"] {
     flex: 1 1 100%;
+  }
+
+  .font-manager-settings .fm-folder-bar > span[data-testid="fonts-folder-reload-state"] {
+    margin-left: 0;
+  }
+
+  .font-manager-settings .fm-picker-trigger {
     flex-wrap: wrap;
+    gap: 6px 10px;
   }
 
-  .font-manager-settings .fm-folder-input {
-    flex: 1 1 140px;
+  .font-manager-settings .fm-picker-specimen {
+    flex: 1 1 100%;
   }
 
-  .font-manager-settings .fm-folder-actions {
-    display: inline-flex;
-    flex-wrap: wrap;
-  }
-
-  .font-manager-settings .fm-btn,
-  .font-manager-settings .fm-icon-btn,
-  .font-manager-settings .fm-picker-trigger,
-  .font-manager-settings .fm-picker-clear,
-  .font-manager-settings .fm-filter-pill,
-  .font-manager-settings .fm-copy-btn,
-  .font-manager-settings .fm-onboarding-dismiss,
-  .font-manager-settings .fm-onboarding-restore,
-  .font-manager-settings .fm-advanced-summary,
-  .font-manager-settings .fm-library-filter,
-  .font-manager-settings input[type="text"],
-  .font-manager-settings input[type="search"] {
-    min-height: 32px;
+  .font-manager-settings .fm-picker-meta {
+    align-items: flex-start;
+    max-width: 100%;
+    margin-right: auto;
   }
 
   .font-manager-settings .fm-picker-option {
-    min-height: 40px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 2px;
   }
 
-  /*
-    The browse control hides on a narrow pane. Import, open, and reload
-    keep their icon buttons in the fullscreen settings view.
-  */
-  .font-manager-settings .fm-browse-btn,
-  .font-manager-settings .fm-folder-browse,
-  .font-manager-settings [data-action="browse"],
-  .font-manager-settings [data-testid="folder-browse"] {
+  .font-manager-settings .fm-option-meta {
     display: none;
-  }
-
-  .font-manager-settings .fm-picker-popover {
-    left: 0;
-    right: 0;
-    width: auto;
-    max-width: 100%;
-    max-height: 360px;
-  }
-
-  .font-manager-settings .fm-picker-options {
-    max-height: 240px;
-  }
-
-  .font-manager-settings .fm-library-row {
-    flex-wrap: wrap;
   }
 
   .font-manager-settings .fm-library-row-name {
+    min-width: 0;
     flex: 1 1 100%;
   }
 
-  .font-manager-settings .fm-library-alias {
-    flex: 1 1 auto;
+  .font-manager-settings .fm-library-alias-input {
+    max-width: 100%;
+    flex: 1 1 100%;
+  }
+
+  .font-manager-settings .fm-copy-button {
+    min-height: 32px;
+    padding: 6px 10px;
   }
 
   .font-manager-settings .fm-advanced-row {
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: stretch;
   }
 
-  .font-manager-settings .fm-switch {
-    min-width: 44px;
-    min-height: 32px;
+  .font-manager-settings .fm-specimen-text-input {
+    max-width: 100%;
   }
 
-  .font-manager-settings .fm-switch::after {
-    width: 24px;
-    height: 24px;
-  }
-
-  .font-manager-settings .fm-switch[aria-checked="true"]::after {
-    transform: translateX(14px);
-  }
-
-  .font-manager-settings [hidden] {
-    display: none;
+  .font-manager-settings .fm-diagnostics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-/* Reduced motion: no transitions and no shimmer. */
 @media (prefers-reduced-motion: reduce) {
-  .font-manager-settings,
-  .font-manager-settings *,
-  .font-manager-settings *::before,
-  .font-manager-settings *::after {
-    transition: none;
-    animation: none;
-  }
-
-  .font-manager-settings .fm-btn,
-  .font-manager-settings .fm-btn-primary,
-  .font-manager-settings .fm-icon-btn,
-  .font-manager-settings .fm-picker-trigger,
-  .font-manager-settings .fm-picker-clear,
-  .font-manager-settings .fm-filter-pill,
-  .font-manager-settings .fm-picker-option,
-  .font-manager-settings .fm-copy-btn,
-  .font-manager-settings .fm-switch,
-  .font-manager-settings .fm-switch::after,
-  .font-manager-settings .fm-onboarding-dismiss,
-  .font-manager-settings .fm-onboarding-restore,
-  .font-manager-settings .fm-advanced-summary,
-  .font-manager-settings summary {
-    transition: none;
-  }
-
-  .font-manager-settings .fm-loading {
+  .font-manager-settings * {
     transition: none;
     animation: none;
   }

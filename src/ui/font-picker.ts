@@ -460,7 +460,8 @@ export class FontPicker {
     this.renderOptions({ preserveScroll: false });
     this.pinEnsureHighlighted();
     this.triggerElement.setAttribute("aria-expanded", "true");
-    document.addEventListener("pointerdown", this.handleDocumentPointerDown, true);
+    const ownerDoc = this.element.ownerDocument ?? document;
+    ownerDoc.addEventListener("pointerdown", this.handleDocumentPointerDown, true);
     if (this.searchInputElement !== null) {
       this.searchInputElement.focus();
     }
@@ -548,7 +549,8 @@ export class FontPicker {
     this.cancelHoverTimer();
     this.cancelSearchRebuild();
     this.disconnectObservers();
-    document.removeEventListener("pointerdown", this.handleDocumentPointerDown, true);
+    const ownerDoc = this.element.ownerDocument ?? document;
+    ownerDoc.removeEventListener("pointerdown", this.handleDocumentPointerDown, true);
     this.setPinned(null);
     if (this.popoverElement !== null) {
       this.popoverElement.remove();
@@ -586,6 +588,17 @@ export class FontPicker {
   private handleSearchKeydown(event: KeyboardEvent): void {
     if (this.disposed) {
       return;
+    }
+    if (
+      this.searchRafId !== null &&
+      (event.key === "ArrowDown" ||
+        event.key === "ArrowUp" ||
+        event.key === "Home" ||
+        event.key === "End" ||
+        event.key === "Enter")
+    ) {
+      this.cancelSearchRebuild();
+      this.rebuildForSearch();
     }
     switch (event.key) {
       case "ArrowDown":
@@ -957,16 +970,18 @@ export class FontPicker {
   private createObservers(): void {
     this.disconnectObservers();
     const list = this.optionsListElement;
-    if (list === null || typeof IntersectionObserver === "undefined") {
+    const ownerWin = this.element.ownerDocument?.defaultView ?? (typeof window !== "undefined" ? window : null);
+    const IntersectionObs = ownerWin?.IntersectionObserver ?? (typeof IntersectionObserver !== "undefined" ? IntersectionObserver : null);
+    if (list === null || IntersectionObs === null) {
       return;
     }
-    this.previewObserver = new IntersectionObserver(
+    this.previewObserver = new IntersectionObs(
       (entries) => {
         if (this.disposed) {
           return;
         }
         for (const entry of entries) {
-          if (!entry.isIntersecting || !(entry.target instanceof HTMLElement)) {
+          if (!entry.isIntersecting || entry.target.nodeType !== 1) {
             continue;
           }
           const familyId = entry.target.getAttribute("data-family-id");
@@ -981,7 +996,7 @@ export class FontPicker {
       },
       { root: list, rootMargin: "240px" }
     );
-    this.sentinelObserver = new IntersectionObserver(
+    this.sentinelObserver = new IntersectionObs(
       (entries) => {
         if (this.disposed) {
           return;

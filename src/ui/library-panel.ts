@@ -77,8 +77,10 @@ export function mountLibraryPanel(
   }
 
   async function copyText(text: string, kind: string): Promise<void> {
+    const ownerDoc = container.ownerDocument ?? document;
+    const ownerWin = ownerDoc.defaultView;
     try {
-      const clipboard = navigator.clipboard;
+      const clipboard = ownerWin?.navigator?.clipboard ?? navigator.clipboard;
       if (clipboard && typeof clipboard.writeText === "function") {
         await clipboard.writeText(text);
         host.notify(`Copied ${kind}`);
@@ -88,17 +90,17 @@ export function mountLibraryPanel(
       // Fall through to the textarea fallback below.
     }
 
-    const textarea = document.createElement("textarea");
+    const textarea = ownerDoc.createElement("textarea");
     textarea.value = text;
     textarea.style.position = "fixed";
     textarea.style.opacity = "0";
-    (document.body ?? document.documentElement).appendChild(textarea);
+    (ownerDoc.body ?? ownerDoc.documentElement).appendChild(textarea);
     let copied = false;
     try {
       textarea.select();
       copied =
-        typeof document.execCommand === "function"
-          ? document.execCommand("copy")
+        typeof ownerDoc.execCommand === "function"
+          ? ownerDoc.execCommand("copy")
           : false;
     } catch {
       copied = false;
@@ -109,7 +111,7 @@ export function mountLibraryPanel(
     if (copied) {
       host.notify(`Copied ${kind}`);
     } else {
-      host.notify("Copy failed — select the text and copy manually");
+      host.notify("Copy failed. Select the text and copy manually.");
     }
   }
 
@@ -298,7 +300,7 @@ export function mountLibraryPanel(
     let focusedValue: string | null = null;
     let focusedSelectionStart: number | null = null;
     let focusedSelectionEnd: number | null = null;
-    const active = document.activeElement;
+    const active = (container.ownerDocument ?? document).activeElement;
     if (
       active !== null &&
       active.tagName === "INPUT" &&

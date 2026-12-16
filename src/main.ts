@@ -104,6 +104,20 @@ export default class FontManagerPlugin extends Plugin implements FontHostPlugin 
     return this.controller;
   }
 
+  attachSettingsWindow(win: Window | null): void {
+    if (win === null || (typeof window !== "undefined" && win === window)) {
+      return;
+    }
+    void this.controller?.attachWindow(win);
+  }
+
+  detachSettingsWindow(win: Window | null): void {
+    if (win === null || (typeof window !== "undefined" && win === window)) {
+      return;
+    }
+    void this.controller?.detachWindow(win);
+  }
+
   async onload(): Promise<void> {
     const raw: unknown = await this.loadData();
     const initialSettings: PluginSettings = parsePluginSettings(raw);

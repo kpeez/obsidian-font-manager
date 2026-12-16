@@ -13,11 +13,14 @@ import { FontManagerSettingsView } from "./settings-view";
  */
 export interface FontHostPlugin extends Plugin {
   readonly fontManagerHost: FontManagerHostPort;
+  attachSettingsWindow?(win: Window | null): void;
+  detachSettingsWindow?(win: Window | null): void;
 }
 
 export class FontManagerSettingsTab extends PluginSettingTab {
   private readonly hostPlugin: FontHostPlugin;
   private view: FontManagerSettingsView | null = null;
+  private attachedWindow: Window | null = null;
 
   constructor(app: App, plugin: FontHostPlugin) {
     super(app, plugin);
@@ -25,12 +28,29 @@ export class FontManagerSettingsTab extends PluginSettingTab {
   }
 
   override display(): void {
-    this.view ??= new FontManagerSettingsView(this.hostPlugin.fontManagerHost);
-    this.view.mount(this.containerEl);
+    const ownerWin = this.containerEl.ownerDocument?.defaultView ?? null;
+    if (ownerWin !== null && ownerWin !== this.attachedWindow) {
+      if (this.attachedWindow !== null) {
+        this.hostPlugin.detachSettingsWindow?.(this.attachedWindow);
+      }
+      this.attachedWindow = ownerWin;
+      this.hostPlugin.attachSettingsWindow?.(ownerWin);
+    }
+    if (this.view === null) {
+      this.containerEl.empty();
+      this.view = new FontManagerSettingsView(this.hostPlugin.fontManagerHost);
+      this.view.mount(this.containerEl);
+    } else {
+      this.view.refresh();
+    }
   }
 
   override hide(): void {
     this.view?.dispose();
     this.view = null;
+    if (this.attachedWindow !== null) {
+      this.hostPlugin.detachSettingsWindow?.(this.attachedWindow);
+      this.attachedWindow = null;
+    }
   }
 }

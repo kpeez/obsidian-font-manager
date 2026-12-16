@@ -236,7 +236,7 @@ export function mountAdvancedPanel(
     const settings = host.getSettings();
     forceStyleToggle.checked = settings.forceStyle;
     emojiFallbackToggle.checked = settings.emojiFallback;
-    if (!specimenFocused && document.activeElement !== specimenInput) {
+    if (!specimenFocused && (container.ownerDocument ?? document).activeElement !== specimenInput) {
       specimenInput.value = settings.previewText;
     }
     updateDiagnostics();
