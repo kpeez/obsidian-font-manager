@@ -777,6 +777,7 @@ export class ActiveFontLoader {
           (error: unknown) => {
             if (this.isCurrentEntry(entry)) {
               this.states.set(entry.faceId, { kind: "error", message: messageOf(error) });
+              this.removeLoadedEntry(entry, true);
             }
           }
         );
@@ -802,6 +803,7 @@ export class ActiveFontLoader {
           clearTimeout(timer);
           if (this.isCurrentEntry(entry)) {
             this.states.set(entry.faceId, { kind: "error", message: messageOf(error) });
+            this.removeLoadedEntry(entry, true);
           }
           resolve();
         }
@@ -832,13 +834,20 @@ export class ActiveFontLoader {
       }
       entry.buffer = buffer;
       this.bufferCache.set(entry.sourceSignature, buffer);
+      const hadExistingDocs = entry.facesByDoc.size > 0;
       const newFaces: FontFaceLike[] = [];
       for (const { doc, win } of missing) {
         if (this.windowsByDoc.get(doc) !== win) {
           continue;
         }
-        const faces = this.registerEntryInDoc(entry, doc, win, buffer);
-        newFaces.push(...faces);
+        try {
+          const faces = this.registerEntryInDoc(entry, doc, win, buffer);
+          newFaces.push(...faces);
+        } catch (error: unknown) {
+          if (!hadExistingDocs) {
+            throw error;
+          }
+        }
       }
       if (newFaces.length > 0) {
         await this.trackLoaded(entry, newFaces);
@@ -1527,6 +1536,10 @@ export class PreviewFontLoader implements PreviewLoaderPort {
           }
         }
         return;
+      }
+      if (entry.state.kind === "error") {
+        entry.buffer = null;
+        this.deletePreviewFaces(entry);
       }
       entry.deferred.resolve(entry.state);
     } finally {

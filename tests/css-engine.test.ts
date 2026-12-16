@@ -218,10 +218,11 @@ describe("escapeCssString", () => {
     expect(escapeCssString('Weird "Quote" \\ Font')).toBe('Weird \\"Quote\\" \\\\ Font');
   });
 
-  it("escapes newlines and other control characters", () => {
-    expect(escapeCssString("A\nB")).toBe("A\\nB");
-    expect(escapeCssString("A\rB")).toBe("A\\rB");
-    expect(escapeCssString("A\tB")).toBe("A\\tB");
+  it("escapes newlines and other control characters with valid CSS hex escapes", () => {
+    expect(escapeCssString("A\nB")).toBe("A\\a B");
+    expect(escapeCssString("A\rB")).toBe("A\\d B");
+    expect(escapeCssString("A\tB")).toBe("A\\9 B");
+    expect(escapeCssString("A\fB")).toBe("A\\c B");
     expect(escapeCssString("A\u0001B")).toBe("A\\1 B");
     expect(escapeCssString("plain")).toBe("plain");
   });

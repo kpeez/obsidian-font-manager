@@ -816,4 +816,53 @@ describe("platform delegation and dependency shapes", () => {
     expect(saved[saved.length - 1]?.forceStyle).toBe(true);
     expect(controller.getSnapshot().families).toHaveLength(2);
   });
+
+  it("clears pre-baked aliases and loadForPerNote flags from base snapshots when removed", async () => {
+    const base = standardSnapshot();
+    const first = base.families[0]!;
+    const bakedSnapshot: LibrarySnapshot = {
+      ...base,
+      families: base.families.map((family) =>
+        family.familyId === first.familyId
+          ? {
+              ...family,
+              customName: "Old Baked Alias",
+              effectiveName: "Old Baked Alias",
+              loadForPerNote: true
+            }
+          : family
+      ),
+      byId: new Map(),
+      bySlug: new Map()
+    };
+    const rebuiltBaked: LibrarySnapshot = {
+      ...bakedSnapshot,
+      byId: new Map(bakedSnapshot.families.map((f) => [f.familyId, f])),
+      bySlug: new Map(bakedSnapshot.families.map((f) => [f.slug, f]))
+    };
+
+    const styleManager = new FakeStyleManager();
+    const controller = makeController({
+      settings: settingsWith({
+        aliases: {
+          [first.familyId]: { customName: "Old Baked Alias", loadForPerNote: true }
+        }
+      }),
+      scanner: async () => rebuiltBaked,
+      activeLoader: new FakeActiveLoader(),
+      previews: new FakePreviewLoader(),
+      styleManager
+    });
+
+    await controller.initialize();
+    expect(controller.getSnapshot().byId.get(first.familyId)?.effectiveName).toBe("Old Baked Alias");
+    expect(controller.getSnapshot().byId.get(first.familyId)?.loadForPerNote).toBe(true);
+
+    await controller.setFamilyAlias(first.familyId, { customName: null, loadForPerNote: false });
+    const cleared = controller.getSnapshot().byId.get(first.familyId);
+    expect(cleared?.customName).toBeNull();
+    expect(cleared?.effectiveName).toBe(first.displayName);
+    expect(cleared?.loadForPerNote).toBe(false);
+    expect(styleManager.lastCss).not.toContain("Old Baked Alias");
+  });
 });

@@ -345,18 +345,21 @@ export class PluginController implements FontManagerHostPort {
     if (this.disposed) {
       return;
     }
+    const generation = ++this.scanGeneration;
+    this.scanCount += 1;
+    this.lastScanMs = Math.max(0, scanned.diagnostics.lastScanMs);
     this.baseSnapshot = scanned;
     this.rebuildSnapshot();
     this.previews.reconcile?.(this.snapshot.families);
     await this.syncLoaderAndCss();
-    if (this.disposed) {
+    if (this.disposed || generation !== this.scanGeneration) {
       return;
     }
     this.scanStatus = {
       kind: "done",
       familyCount: this.snapshot.diagnostics.totalFamilyCount,
       faceCount: this.snapshot.diagnostics.totalFaceCount,
-      durationMs: scanned.diagnostics.lastScanMs
+      durationMs: this.lastScanMs
     };
     this.notifyLibrary();
     this.notifyScanStatus();
@@ -591,15 +594,18 @@ export class PluginController implements FontManagerHostPort {
 
   private withAliases(snapshot: LibrarySnapshot): LibrarySnapshot {
     const aliases = this.settings.aliases;
-    if (Object.keys(aliases).length === 0) {
-      return snapshot;
-    }
     const families = snapshot.families.map((family) => {
       const alias = aliases[family.familyId];
-      if (alias === undefined) {
+      const customName = alias?.customName ?? null;
+      const loadForPerNote = alias?.loadForPerNote === true;
+      const effectiveName = customName ?? family.displayName;
+      if (
+        family.customName === customName &&
+        family.effectiveName === effectiveName &&
+        family.loadForPerNote === loadForPerNote
+      ) {
         return family;
       }
-      const effectiveName = alias.customName ?? family.displayName;
       const searchText = [
         effectiveName,
         family.displayName,
@@ -610,9 +616,9 @@ export class PluginController implements FontManagerHostPort {
         .toLowerCase();
       return {
         ...family,
-        customName: alias.customName,
+        customName,
         effectiveName,
-        loadForPerNote: alias.loadForPerNote,
+        loadForPerNote,
         searchText
       };
     });

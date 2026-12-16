@@ -1391,4 +1391,47 @@ describe("PreviewFontLoader", () => {
     expect(popoutWindow.document.fonts.size).toBe(0);
     expect(loader.getPreviewState(family.familyId)).toEqual({ kind: "idle" });
   });
+
+  it("evicts failed FontFace entries from doc.fonts and loaded sets when loaded rejects", async () => {
+    const win = new FakeWindow();
+    const rejectCtor = win.FontFace;
+    const rejectingWin = {
+      document: win.document,
+      FontFace: class extends rejectCtor {
+        constructor(
+          family: string,
+          source: ArrayBuffer,
+          descriptors: { style: string; weight: string; stretch: string; display: "swap" }
+        ) {
+          super(family, source, descriptors);
+          (this as unknown as { loaded: Promise<unknown> }).loaded = Promise.reject(
+            new Error("corrupt font bytes")
+          );
+        }
+      }
+    };
+    const reader = new FakeReader();
+    const loader = new ActiveFontLoader(reader.read, { window: rejectingWin });
+    const family = makeFamily({
+      familyId: familyIdFor(601),
+      displayName: "Broken Font",
+      slug: "broken-font",
+      faces: [makeFace({ familyId: familyIdFor(601), label: "broken" })]
+    });
+    const settings = makeSettings({
+      textRole: { primaryFamilyId: family.familyId, fallbackFamilyId: null }
+    });
+    const snapshot = makeSnapshot([family]);
+
+    await loader.sync(settings, snapshot);
+
+    expect(loader.getLoadState(family.faces[0]!.faceId)).toEqual({
+      kind: "error",
+      message: "corrupt font bytes"
+    });
+    expect(loader.getLoadedFaceCount()).toBe(0);
+    expect(loader.getLoadedFamilyIds().size).toBe(0);
+    expect(rejectingWin.document.fonts.size).toBe(0);
+    loader.dispose();
+  });
 });

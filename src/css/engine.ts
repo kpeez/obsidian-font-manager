@@ -26,14 +26,6 @@ export function escapeCssString(value: string): string {
       escaped += "\\\\";
     } else if (ch === '"') {
       escaped += '\\"';
-    } else if (ch === "\n") {
-      escaped += "\\n";
-    } else if (ch === "\r") {
-      escaped += "\\r";
-    } else if (ch === "\t") {
-      escaped += "\\t";
-    } else if (ch === "\f") {
-      escaped += "\\f";
     } else {
       const codePoint = ch.codePointAt(0) ?? 0;
       if (codePoint < 0x20 || codePoint === 0x7f) {
@@ -369,6 +361,7 @@ function removeStyleElement(doc: DocumentLike): void {
 export class StyleSheetManager {
   readonly #documents = new Set<DocumentLike>();
   #lastCss = "";
+  #disposed = false;
 
   constructor(
     initial?: WindowOrDocument | readonly WindowOrDocument[] | null
@@ -415,6 +408,9 @@ export class StyleSheetManager {
   }
 
   apply(css: string): void {
+    if (this.#disposed) {
+      return;
+    }
     this.#lastCss = css;
     if (this.#documents.size === 0) {
       this.#trackDefaultDocument();
@@ -447,6 +443,7 @@ export class StyleSheetManager {
   }
 
   dispose(): void {
+    this.#disposed = true;
     for (const doc of this.#documents) {
       removeStyleElement(doc);
     }
