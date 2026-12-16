@@ -1,4 +1,4 @@
-import { deflateSync } from "node:zlib";
+import { brotliCompressSync, deflateSync } from "node:zlib";
 
 export interface SyntheticAxisSpec {
   readonly tag: string;
@@ -221,6 +221,181 @@ export function buildSyntheticSfnt(spec: SyntheticFontSpec): Uint8Array {
     dataOffset += table.padded.length;
   });
 
+  return out;
+}
+
+const WOFF2_KNOWN_TAGS: readonly string[] = [
+  "cmap",
+  "head",
+  "hhea",
+  "hmtx",
+  "maxp",
+  "name",
+  "OS/2",
+  "post",
+  "cvt ",
+  "fpgm",
+  "glyf",
+  "loca",
+  "prep",
+  "CFF ",
+  "VORG",
+  "EBDT",
+  "EBLC",
+  "gasp",
+  "hdmx",
+  "kern",
+  "LTSH",
+  "PCLT",
+  "VDMX",
+  "vhea",
+  "vmtx",
+  "BASE",
+  "GDEF",
+  "GPOS",
+  "GSUB",
+  "EBSC",
+  "JSTF",
+  "MATH",
+  "CBDT",
+  "CBLC",
+  "COLR",
+  "CPAL",
+  "SVG ",
+  "sbix",
+  "acnt",
+  "avar",
+  "bdat",
+  "bloc",
+  "bsln",
+  "cvar",
+  "fdsc",
+  "feat",
+  "fmtx",
+  "fvar",
+  "gvar",
+  "hsty",
+  "just",
+  "lcar",
+  "mort",
+  "morx",
+  "opbd",
+  "prop",
+  "trak",
+  "Zapf",
+  "Silf",
+  "Glat",
+  "Gloc",
+  "Feat",
+  "Sill"
+];
+
+function encodeBase128(value: number): Uint8Array {
+  if (value === 0) {
+    return new Uint8Array([0]);
+  }
+  const chunks: number[] = [];
+  let remaining = value;
+  while (remaining > 0) {
+    chunks.unshift(remaining & 0x7f);
+    remaining = Math.floor(remaining / 128);
+  }
+  chunks.forEach((chunk, index) => {
+    chunks[index] = index < chunks.length - 1 ? chunk | 0x80 : chunk;
+  });
+  return new Uint8Array(chunks);
+}
+
+export interface SyntheticWoff2Options {
+  readonly explicitNameTag?: boolean;
+}
+
+export function buildSyntheticWoff2(
+  spec: SyntheticFontSpec,
+  options?: SyntheticWoff2Options
+): Uint8Array {
+  const tables = buildTables(spec);
+  const directoryChunks: Uint8Array[] = [];
+  const payloadChunks: Uint8Array[] = [];
+  for (const table of tables) {
+    const explicit = options?.explicitNameTag === true && table.tag === "name";
+    const tagIndex = explicit ? 63 : WOFF2_KNOWN_TAGS.indexOf(table.tag);
+    if (tagIndex < 0) {
+      throw new Error(`no WOFF2 known-tag index for ${table.tag}`);
+    }
+    const chunkParts: Uint8Array[] = [new Uint8Array([tagIndex])];
+    if (explicit) {
+      chunkParts.push(encodeAscii(table.tag));
+    }
+    chunkParts.push(encodeBase128(table.data.length));
+    const chunkLength = chunkParts.reduce((sum, part) => sum + part.length, 0);
+    const chunk = new Uint8Array(chunkLength);
+    let cursor = 0;
+    for (const part of chunkParts) {
+      chunk.set(part, cursor);
+      cursor += part.length;
+    }
+    directoryChunks.push(chunk);
+    payloadChunks.push(table.data);
+  }
+  const directoryLength = directoryChunks.reduce((sum, part) => sum + part.length, 0);
+  const payloadLength = payloadChunks.reduce((sum, part) => sum + part.length, 0);
+  const uncompressed = new Uint8Array(payloadLength);
+  {
+    let cursor = 0;
+    for (const part of payloadChunks) {
+      uncompressed.set(part, cursor);
+      cursor += part.length;
+    }
+  }
+  const compressed = new Uint8Array(brotliCompressSync(uncompressed));
+  const totalSize = 48 + directoryLength + compressed.length;
+  const out = new Uint8Array(totalSize);
+  const view = new DataView(out.buffer);
+  out.set(encodeAscii("wOF2"), 0);
+  if (spec.flavor === "otf") {
+    out.set(encodeAscii("OTTO"), 4);
+  } else {
+    view.setUint32(4, 0x00010000, false);
+  }
+  view.setUint32(8, totalSize, false);
+  view.setUint16(12, tables.length, false);
+  const totalSfntSize =
+    12 + tables.length * 16 + tables.reduce((sum, item) => sum + pad4(item.data).length, 0);
+  view.setUint32(16, totalSfntSize, false);
+  view.setUint32(20, compressed.length, false);
+  view.setUint16(24, 1, false);
+
+  let cursor = 48;
+  for (const chunk of directoryChunks) {
+    out.set(chunk, cursor);
+    cursor += chunk.length;
+  }
+  out.set(compressed, cursor);
+  return out;
+}
+
+export function buildSyntheticTtc(specs: readonly SyntheticFontSpec[]): Uint8Array {
+  const faces = specs.map((spec) => buildSyntheticSfnt(spec));
+  const headerLength = 12 + faces.length * 4;
+  const totalSize = headerLength + faces.reduce((sum, face) => sum + face.length, 0);
+  const out = new Uint8Array(totalSize);
+  const view = new DataView(out.buffer);
+  out.set(encodeAscii("ttcf"), 0);
+  view.setUint32(4, 0x00010000, false);
+  view.setUint32(8, faces.length, false);
+  let cursor = headerLength;
+  faces.forEach((face, index) => {
+    view.setUint32(12 + index * 4, cursor, false);
+    out.set(face, cursor);
+    const numTables = view.getUint16(cursor + 4, false);
+    for (let t = 0; t < numTables; t += 1) {
+      const offsetPos = cursor + 12 + t * 16 + 8;
+      const relOffset = view.getUint32(offsetPos, false);
+      view.setUint32(offsetPos, cursor + relOffset, false);
+    }
+    cursor += face.length;
+  });
   return out;
 }
 
