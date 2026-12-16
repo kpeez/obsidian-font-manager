@@ -1,0 +1,9 @@
+{
+  "id": "font-manager",
+  "name": "Font Manager",
+  "version": "1.0.0",
+  "minAppVersion": "1.4.0",
+  "description": "Manage custom fonts with automatic family grouping, live Google-Fonts-style previews, custom name aliases, and per-note overrides.",
+  "author": "Kyle Puhger",
+  "isDesktopOnly": false
+}

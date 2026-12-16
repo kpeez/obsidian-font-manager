@@ -1,0 +1,11 @@
+.font-manager-settings {
+  --fm-gap-xs: 4px;
+  --fm-gap-s: 8px;
+  --fm-gap-m: 12px;
+  --fm-gap-l: 18px;
+  --fm-card-pad: 12px 14px;
+  --fm-card-bg: var(--background-secondary);
+  --fm-card-border: 1px solid var(--background-modifier-border);
+  --fm-card-radius: var(--radius-m);
+  --fm-inset-radius: var(--radius-s);
+}
