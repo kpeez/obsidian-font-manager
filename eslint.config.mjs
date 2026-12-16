@@ -19,6 +19,6 @@ export default tseslint.config(
     }
   },
   {
-    ignores: ["main.js", "node_modules/**", "dist/**", "playwright-report/**", "test-results/**"]
+    ignores: ["main.js", "node_modules/**", "dist/**", "playwright-report/**", "test-results/**", "tests/e2e/.harness.bundle.js"]
   }
 );
