@@ -562,9 +562,11 @@ export class FontScanner {
 
     if (includeConfigFolder) {
       const configFolder = this.configFontsFolder();
-      const fromConfig = await this.walkVaultFolder(configFolder, warn);
-      for (const file of fromConfig) {
-        add(file);
+      if (await this.vaultPathExists(configFolder)) {
+        const fromConfig = await this.walkVaultFolder(configFolder, warn);
+        for (const file of fromConfig) {
+          add(file);
+        }
       }
     }
     return [...byKey.values()];
