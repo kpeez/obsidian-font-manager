@@ -569,6 +569,17 @@ export class FontScanner {
         }
       }
     }
+    const configRoot = normalizePath(this.vault.configDir);
+    for (const folder of folders) {
+      if (matchesFolder(folder, configRoot) && (!includeConfigFolder || folder !== this.configFontsFolder())) {
+        if (await this.vaultPathExists(folder)) {
+          const fromExplicitConfig = await this.walkVaultFolder(folder, warn);
+          for (const file of fromExplicitConfig) {
+            add(file);
+          }
+        }
+      }
+    }
     return [...byKey.values()];
   }
 
@@ -708,10 +719,12 @@ export class FontScanner {
     for (const file of allFiles) {
       seenKeys.add(cacheKeyFor(file));
     }
-    for (const key of [...cache.keys()]) {
-      if (!seenKeys.has(key)) {
-        cache.delete(key);
-        this.cacheDirty = true;
+    if (token === this.scanToken) {
+      for (const key of [...cache.keys()]) {
+        if (!seenKeys.has(key)) {
+          cache.delete(key);
+          this.cacheDirty = true;
+        }
       }
     }
 
@@ -1198,12 +1211,30 @@ export class FontScanner {
     this.watchCallback = onUpdate;
     const { warn } = this.scanWarningSink();
 
+    const resolvedWatch = this.resolveScanFolders(fontsFolder);
+    const watchedVaultFolders = resolvedWatch.vaultFolders;
+    const isRelevantVaultPath = (candidate: unknown): boolean => {
+      if (typeof candidate !== "string" || candidate.length === 0) {
+        return false;
+      }
+      const normalized = normalizePath(candidate);
+      if (formatForPath(normalized) === null) {
+        return false;
+      }
+      return watchedVaultFolders.some((folder) => matchesFolder(normalized, folder));
+    };
+
     const vaultOn = this.vault.on;
-    if (typeof vaultOn === "function") {
+    if (watchedVaultFolders.length > 0 && typeof vaultOn === "function") {
       for (const eventName of VAULT_WATCH_EVENTS) {
         try {
-          const ref: unknown = vaultOn.call(this.vault, eventName, () => {
-            this.scheduleWatchRescan(VAULT_WATCH_DEBOUNCE_MS);
+          const ref: unknown = vaultOn.call(this.vault, eventName, (...args: unknown[]) => {
+            const first = args[0];
+            const firstPath = isRecord(first) && typeof first.path === "string" ? first.path : undefined;
+            const oldPath = eventName === "rename" && typeof args[1] === "string" ? args[1] : undefined;
+            if (isRelevantVaultPath(firstPath) || isRelevantVaultPath(oldPath)) {
+              this.scheduleWatchRescan(VAULT_WATCH_DEBOUNCE_MS);
+            }
           });
           this.vaultDisposers.push(() => {
             this.disposeVaultRef(ref);

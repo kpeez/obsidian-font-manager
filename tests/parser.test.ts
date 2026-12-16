@@ -890,4 +890,40 @@ describe("real font files", () => {
     expect(face.isVariable).toBe(true);
     expect(face.instance.style).toEqual({ kind: "italic" });
   });
+
+  it("parses multi-word underscore filenames without truncating family names", () => {
+    expect(parseFilenameGuess("Open_Sans-Bold.ttf")).toMatchObject({
+      familyGuess: "Open Sans",
+      weight: 700,
+      subfamilyLabel: null
+    });
+    expect(parseFilenameGuess("DM_Sans-Regular.ttf")).toMatchObject({
+      familyGuess: "DM Sans",
+      weight: 400,
+      subfamilyLabel: null
+    });
+    expect(parseFilenameGuess("IBM_Plex_Mono-Bold.otf")).toMatchObject({
+      familyGuess: "IBM Plex Mono",
+      weight: 700,
+      isMonospace: true,
+      subfamilyLabel: null
+    });
+  });
+
+  it("parses real macOS Helvetica.ttc with file-absolute TTC table offsets", async () => {
+    const ttcPath = "/System/Library/Fonts/Helvetica.ttc";
+    if (!existsSync(ttcPath)) {
+      expect(true).toBe(true);
+      return;
+    }
+    const bytes = new Uint8Array(readFileSync(ttcPath));
+    const faces = await parseFontBytes(bytes, "Helvetica.ttc", "ttc");
+    expect(faces.length).toBeGreaterThanOrEqual(4);
+    for (const face of faces) {
+      expect(face.metadataSource).toBe("binary");
+      expect(face.raw.nameId1).toBe("Helvetica");
+      expect(face.instance.weight).toBeGreaterThanOrEqual(100);
+      expect(face.instance.weight).toBeLessThanOrEqual(900);
+    }
+  });
 });

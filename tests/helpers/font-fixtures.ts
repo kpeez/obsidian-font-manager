@@ -388,6 +388,12 @@ export function buildSyntheticTtc(specs: readonly SyntheticFontSpec[]): Uint8Arr
   faces.forEach((face, index) => {
     view.setUint32(12 + index * 4, cursor, false);
     out.set(face, cursor);
+    const numTables = view.getUint16(cursor + 4, false);
+    for (let t = 0; t < numTables; t += 1) {
+      const offsetPos = cursor + 12 + t * 16 + 8;
+      const relOffset = view.getUint32(offsetPos, false);
+      view.setUint32(offsetPos, cursor + relOffset, false);
+    }
     cursor += face.length;
   });
   return out;

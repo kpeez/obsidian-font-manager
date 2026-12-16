@@ -375,7 +375,8 @@ function variableCoversStatic(
   if (staticStyle.kind === "normal") {
     const ital = variable.axes.ital;
     const styleOk =
-      ital === undefined || rangeIncludes(ital, 0) || variableStyle.kind === "normal";
+      (ital !== undefined && rangeIncludes(ital, 0)) ||
+      (ital === undefined && variableStyle.kind === "normal");
     if (!styleOk) {
       return false;
     }
@@ -383,8 +384,7 @@ function variableCoversStatic(
     const ital = variable.axes.ital;
     const styleOk =
       (ital !== undefined && rangeIncludes(ital, 1)) ||
-      familyHasItalicVariable ||
-      variableStyle.kind === "italic";
+      (variableStyle.kind === "italic" && (familyHasItalicVariable || ital === undefined));
     if (!styleOk) {
       return false;
     }
@@ -735,11 +735,21 @@ export function buildRegistry(
     });
   }
 
-  preliminaries.sort(compareByEffectiveName);
+  const slugOrder = [...preliminaries].sort((a, b) => {
+    const byDisplay = a.displayName.localeCompare(b.displayName, undefined, {
+      sensitivity: "base",
+      ignorePunctuation: true,
+      numeric: true
+    });
+    if (byDisplay !== 0) {
+      return byDisplay;
+    }
+    return a.familyId < b.familyId ? -1 : a.familyId > b.familyId ? 1 : 0;
+  });
 
   const usedSlugs = new Set<string>();
   const slugByFamilyId = new Map<FamilyId, string>();
-  for (const preliminary of preliminaries) {
+  for (const preliminary of slugOrder) {
     let slug = preliminary.baseSlug;
     let suffix = 2;
     while (usedSlugs.has(slug)) {
@@ -749,6 +759,8 @@ export function buildRegistry(
     usedSlugs.add(slug);
     slugByFamilyId.set(preliminary.familyId, slug);
   }
+
+  preliminaries.sort(compareByEffectiveName);
 
   return preliminaries.map((preliminary) => {
     const slug = slugByFamilyId.get(preliminary.familyId) ?? preliminary.baseSlug;

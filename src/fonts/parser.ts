@@ -801,7 +801,7 @@ async function parseSfntFace(
   for (const item of wanted) {
     const entry = entries.get(item.tag);
     if (entry !== undefined) {
-      mutable[item.key] = await readTableSlice(reader, baseOffset + entry.offset, entry.length);
+      mutable[item.key] = await readTableSlice(reader, entry.offset, entry.length);
     }
   }
   return buildFace(mutable, guess, format, ttcIndex);
@@ -1388,14 +1388,27 @@ export function parseFilenameGuess(fileName: string): FilenameGuess {
     break;
   }
 
+  const KNOWN_SUBFAMILY_LABELS = new Set<string>([
+    "text",
+    "display",
+    "retina",
+    "heart",
+    "square",
+    "triangle",
+    "solid",
+    "poster",
+    "headline",
+    "caption",
+    "subhead",
+    "micro"
+  ]);
+
   let subfamilyLabel: string | null = null;
-  if (end > 0) {
+  if (end > 1) {
     const last = tokens[end - 1];
     if (last !== undefined && last.sepBefore && !isSuffixWordToken(last.text)) {
-      if (consumedAny) {
-        subfamilyLabel = last.text;
-        end -= 1;
-      } else if (last.text.toLowerCase() === "text" || last.text.toLowerCase() === "display") {
+      const lowerLast = last.text.toLowerCase();
+      if (KNOWN_SUBFAMILY_LABELS.has(lowerLast) && (consumedAny || lowerLast === "text" || lowerLast === "display" || lowerLast === "heart" || lowerLast === "square" || lowerLast === "triangle" || lowerLast === "retina")) {
         subfamilyLabel = last.text;
         end -= 1;
       }

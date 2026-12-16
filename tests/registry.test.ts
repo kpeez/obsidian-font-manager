@@ -571,4 +571,41 @@ describe("buildLibrarySnapshot", () => {
     expect(snapshot.diagnostics.totalFamilyCount).toBe(0);
     expect(snapshot.diagnostics.cacheStatus).toBe("empty");
   });
+
+  it("prevents italic-only variable faces from shadowing upright statics and roman variables from shadowing italic statics", () => {
+    const uprightStatic = makeStatic({
+      path: "fonts/Guard-Regular.ttf",
+      nameId1: "Guard",
+      weight: 400,
+      style: { kind: "normal" }
+    });
+    const italicStatic = makeStatic({
+      path: "fonts/Guard-BlackItalic.ttf",
+      nameId1: "Guard",
+      weight: 900,
+      style: { kind: "italic" }
+    });
+    const italicOnlyVar = makeVariable({
+      path: "fonts/Guard-ItalicVar.ttf",
+      nameId1: "Guard",
+      nameId16: "Guard",
+      weight: 400,
+      style: { kind: "italic" },
+      axes: { wght: { min: 100, default: 400, max: 700 }, custom: {} }
+    });
+    const romanVar = makeVariable({
+      path: "fonts/Guard-RomanVar.ttf",
+      nameId1: "Guard",
+      nameId16: "Guard",
+      weight: 400,
+      style: { kind: "normal" },
+      axes: { wght: { min: 100, default: 400, max: 900 }, custom: {} }
+    });
+
+    const withItalicVarOnly = buildRegistry([uprightStatic, italicOnlyVar], {});
+    expect(withItalicVarOnly[0]?.activeFaces.map((f) => f.source.path)).toContain("fonts/Guard-Regular.ttf");
+
+    const withBothVars = buildRegistry([italicStatic, italicOnlyVar, romanVar], {});
+    expect(withBothVars[0]?.activeFaces.map((f) => f.source.path)).toContain("fonts/Guard-BlackItalic.ttf");
+  });
 });

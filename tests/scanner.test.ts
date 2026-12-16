@@ -614,4 +614,13 @@ describe("FontScanner watching", () => {
     harness.scanner.dispose();
     expect(harness.offCalls()).toBe(4);
   });
+
+  it("does not register vault watchers when watching an absolute desktop folder", () => {
+    const harness = makeHarness({ isDesktop: true });
+    harness.scanner.startWatching("/home/test/fonts", {}, () => {
+      // No update expected in this test.
+    });
+    expect(harness.registeredEvents()).toEqual([]);
+    harness.scanner.dispose();
+  });
 });
