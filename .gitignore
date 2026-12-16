@@ -7,3 +7,4 @@ main.js
 coverage/
 test-results/
 playwright-report/
+tests/e2e/.harness.bundle.js

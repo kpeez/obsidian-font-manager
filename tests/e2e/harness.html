@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Font Manager settings harness</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <style>
+      :root {
+        color-scheme: light;
+        --background-primary: #ffffff;
+        --background-secondary: #f7f7f8;
+        --background-modifier-border: #e0e0e3;
+        --background-modifier-hover: #ececf1;
+        --interactive-accent: #7a5af8;
+        --text-normal: #1c1c22;
+        --text-muted: #6a6a72;
+        --text-faint: #9a9aa2;
+        --text-on-accent: #ffffff;
+        --radius-s: 6px;
+        --radius-m: 10px;
+        --radius-l: 14px;
+        --font-ui-small: 13px;
+        --font-ui-smaller: 12px;
+        --shadow-s: 0 1px 2px rgb(0 0 0 / 0.08), 0 4px 12px rgb(0 0 0 / 0.08);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          color-scheme: dark;
+          --background-primary: #1e1e24;
+          --background-secondary: #26262e;
+          --background-modifier-border: #3a3a44;
+          --background-modifier-hover: #2f2f38;
+          --text-normal: #ececf1;
+          --text-muted: #a5a5ae;
+          --text-faint: #7a7a84;
+          --shadow-s: 0 1px 2px rgb(0 0 0 / 0.35), 0 4px 12px rgb(0 0 0 / 0.35);
+        }
+      }
+
+      body {
+        margin: 0;
+        font-family: system-ui;
+        background: var(--background-primary);
+        color: var(--text-normal);
+      }
+
+      #app {
+        max-width: 760px;
+        padding: 24px;
+        margin: 0 auto;
+        box-sizing: border-box;
+      }
+
+      @media (max-width: 600px) {
+        #app {
+          padding: 12px;
+        }
+      }
+
+      #harness-notice {
+        position: fixed;
+        left: 50%;
+        bottom: 16px;
+        transform: translateX(-50%);
+        z-index: 9999;
+        max-width: min(90vw, 560px);
+        padding: 10px 16px;
+        border-radius: var(--radius-m);
+        background: var(--interactive-accent);
+        color: var(--text-on-accent);
+        font-size: var(--font-ui-small);
+        box-shadow: var(--shadow-s);
+      }
+
+      #harness-notice:empty {
+        display: none;
+      }
+
+      #harness-notice[hidden] {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <div id="harness-notice" hidden></div>
+    <script src="/tests/e2e/.harness.bundle.js"></script>
+  </body>
+</html>
