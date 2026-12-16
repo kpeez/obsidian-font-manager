@@ -235,6 +235,7 @@ export class PluginController implements FontManagerHostPort {
       return;
     }
     this.clearDebounceTimer();
+    this.setScanStatus({ kind: "pending" });
     const timer: TimerHandle = setTimeout(() => {
       this.debounceTimer = null;
       void this.scanNow().catch(() => undefined);
@@ -325,6 +326,7 @@ export class PluginController implements FontManagerHostPort {
     }
     this.settings = { ...this.settings, onboardingDismissed: dismissed };
     await this.persist();
+    this.notifyLibrary();
   }
 
   async setPreviewText(text: string): Promise<void> {
@@ -336,6 +338,28 @@ export class PluginController implements FontManagerHostPort {
       this.settings = { ...this.settings, previewText: trimmed };
     }
     await this.persist();
+    this.notifyLibrary();
+  }
+
+  async applyExternalSnapshot(scanned: LibrarySnapshot): Promise<void> {
+    if (this.disposed) {
+      return;
+    }
+    this.baseSnapshot = scanned;
+    this.rebuildSnapshot();
+    this.previews.reconcile?.(this.snapshot.families);
+    await this.syncLoaderAndCss();
+    if (this.disposed) {
+      return;
+    }
+    this.scanStatus = {
+      kind: "done",
+      familyCount: this.snapshot.diagnostics.totalFamilyCount,
+      faceCount: this.snapshot.diagnostics.totalFaceCount,
+      durationMs: scanned.diagnostics.lastScanMs
+    };
+    this.notifyLibrary();
+    this.notifyScanStatus();
   }
 
   async browseFontsFolder(): Promise<string | null> {
