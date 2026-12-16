@@ -13,10 +13,9 @@ export const STYLE_ELEMENT_ID = "font-manager-styles";
 /**
  * Escape a value for inclusion in a CSS double-quoted string.
  *
- * Backslashes and double quotes gain a backslash. Newline, carriage return,
- * tab, and form feed use the two-character named escapes (`\n`, `\r`, `\t`,
- * `\f`). Any other C0 control character or DEL uses a hexadecimal escape
- * terminated by a space, which CSS parsers consume as the escape terminator.
+ * Backslashes and double quotes gain a backslash. C0 control characters and
+ * DEL (including newline, carriage return, tab, and form feed) use CSS
+ * hexadecimal escapes terminated by a space (`\a `, `\d `, `\9 `, `\c `).
  * All other characters pass through unchanged.
  */
 export function escapeCssString(value: string): string {

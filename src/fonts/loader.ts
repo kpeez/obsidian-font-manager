@@ -1444,6 +1444,8 @@ export class PreviewFontLoader implements PreviewLoaderPort {
           },
           (error: unknown) => {
             if (this.isCurrentPreview(entry, generation)) {
+              entry.buffer = null;
+              this.deletePreviewFaces(entry);
               this.setPreviewState(entry, { kind: "error", message: messageOf(error) });
             }
           }
@@ -1469,6 +1471,8 @@ export class PreviewFontLoader implements PreviewLoaderPort {
           settled = true;
           clearTimeout(timer);
           if (this.isCurrentPreview(entry, generation)) {
+            entry.buffer = null;
+            this.deletePreviewFaces(entry);
             this.setPreviewState(entry, { kind: "error", message: messageOf(error) });
           }
           resolve();
@@ -1536,10 +1540,6 @@ export class PreviewFontLoader implements PreviewLoaderPort {
           }
         }
         return;
-      }
-      if (entry.state.kind === "error") {
-        entry.buffer = null;
-        this.deletePreviewFaces(entry);
       }
       entry.deferred.resolve(entry.state);
     } finally {
