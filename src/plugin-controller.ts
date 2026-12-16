@@ -404,7 +404,12 @@ export class PluginController implements FontManagerHostPort {
       return;
     }
     await this.activeLoader?.attachWindow?.(win);
+    const previewWindowHost = this.previews as PreviewLoaderPort & {
+      attachWindow?: (target: unknown) => unknown;
+    };
+    await previewWindowHost.attachWindow?.(win);
     this.styleManager.attachWindow?.(win);
+    this.refreshCss();
   }
 
   async detachWindow(win: unknown): Promise<void> {
@@ -412,6 +417,10 @@ export class PluginController implements FontManagerHostPort {
       return;
     }
     await this.activeLoader?.detachWindow?.(win);
+    const previewWindowHost = this.previews as PreviewLoaderPort & {
+      detachWindow?: (target: unknown) => unknown;
+    };
+    await previewWindowHost.detachWindow?.(win);
     this.styleManager.detachWindow?.(win);
   }
 
