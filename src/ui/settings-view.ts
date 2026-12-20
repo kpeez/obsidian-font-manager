@@ -114,10 +114,12 @@ export class FontManagerSettingsView {
   }
 
   private mountRolesSection(container: HTMLElement): HTMLElement {
-    const section = document.createElement("section");
-    const heading = document.createElement("h2");
-    heading.className = "fm-section-heading";
-    heading.textContent = "Fonts by role";
+    const section = createEl("section");
+    const heading = createDiv({
+      cls: "fm-section-heading",
+      text: "Fonts by role",
+      attr: { role: "heading", "aria-level": "2" }
+    });
     section.appendChild(heading);
     container.appendChild(section);
 

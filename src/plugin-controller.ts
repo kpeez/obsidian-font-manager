@@ -5,6 +5,7 @@ import {
   type BinaryReaderFn
 } from "./fonts/loader";
 import { normalizeAliasName, parsePluginSettings } from "./settings";
+import { startTimeout, stopTimeout, type TimerHandle } from "./timers";
 import {
   FONT_ROLES,
   type FamilyAliasSetting,
@@ -123,7 +124,6 @@ const noBinaryReader: BinaryReaderFn = async (): Promise<ArrayBuffer> => {
   throw new Error("no binary reader configured");
 };
 
-type TimerHandle = ReturnType<typeof setTimeout>;
 
 export class PluginController implements FontManagerHostPort {
   readonly previews: PreviewLoaderPort;
@@ -236,7 +236,7 @@ export class PluginController implements FontManagerHostPort {
     }
     this.clearDebounceTimer();
     this.setScanStatus({ kind: "pending" });
-    const timer: TimerHandle = setTimeout(() => {
+    const timer: TimerHandle = startTimeout(() => {
       this.debounceTimer = null;
       void this.scanNow().catch(() => undefined);
     }, this.debounceMs);
@@ -684,7 +684,7 @@ export class PluginController implements FontManagerHostPort {
 
   private clearDebounceTimer(): void {
     if (this.debounceTimer !== null) {
-      clearTimeout(this.debounceTimer);
+      stopTimeout(this.debounceTimer);
       this.debounceTimer = null;
     }
   }

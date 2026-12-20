@@ -609,6 +609,94 @@ class HarnessHost implements FontManagerHostPort {
   }
 }
 
+function applyDomInfo(el: Element, info?: DomElementInfo | SvgElementInfo | string): void {
+  if (typeof info === "string") {
+    if (info.length > 0) {
+      el.classList.add(...info.split(/\s+/).filter((name) => name.length > 0));
+    }
+    return;
+  }
+  if (!info) {
+    return;
+  }
+  if (typeof info.cls === "string") {
+    el.classList.add(...info.cls.split(/\s+/).filter((name) => name.length > 0));
+  } else if (Array.isArray(info.cls)) {
+    el.classList.add(...info.cls.filter((name) => name.length > 0));
+  }
+  if ("text" in info && info.text !== undefined) {
+    if (typeof info.text === "string") {
+      el.textContent = info.text;
+    } else {
+      el.appendChild(info.text);
+    }
+  }
+  if (info.attr) {
+    for (const [key, value] of Object.entries(info.attr)) {
+      if (value === null) {
+        el.removeAttribute(key);
+      } else {
+        el.setAttribute(key, String(value));
+      }
+    }
+  }
+}
+
+function installObsidianDomGlobals(): void {
+  const win = window as unknown as Record<string, unknown>;
+  if (!("activeDocument" in win)) {
+    win["activeDocument"] = document;
+  }
+  if (typeof win["createEl"] !== "function") {
+    win["createEl"] = <K extends keyof HTMLElementTagNameMap>(
+      tag: K,
+      info?: DomElementInfo | string,
+      callback?: (el: HTMLElementTagNameMap[K]) => void
+    ): HTMLElementTagNameMap[K] => {
+      const el = document.createElement(tag);
+      applyDomInfo(el, info);
+      callback?.(el);
+      return el;
+    };
+  }
+  if (typeof win["createDiv"] !== "function") {
+    win["createDiv"] = (
+      info?: DomElementInfo | string,
+      callback?: (el: HTMLDivElement) => void
+    ): HTMLDivElement => {
+      const el = document.createElement("div");
+      applyDomInfo(el, info);
+      callback?.(el);
+      return el;
+    };
+  }
+  if (typeof win["createSpan"] !== "function") {
+    win["createSpan"] = (
+      info?: DomElementInfo | string,
+      callback?: (el: HTMLSpanElement) => void
+    ): HTMLSpanElement => {
+      const el = document.createElement("span");
+      applyDomInfo(el, info);
+      callback?.(el);
+      return el;
+    };
+  }
+  if (typeof win["createSvg"] !== "function") {
+    win["createSvg"] = <K extends keyof SVGElementTagNameMap>(
+      tag: K,
+      info?: SvgElementInfo | string,
+      callback?: (el: SVGElementTagNameMap[K]) => void
+    ): SVGElementTagNameMap[K] => {
+      const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      applyDomInfo(el, info);
+      callback?.(el);
+      return el;
+    };
+  }
+}
+
+installObsidianDomGlobals();
+
 const host = new HarnessHost(parseProfile());
 const app = document.getElementById("app");
 if (app === null) {

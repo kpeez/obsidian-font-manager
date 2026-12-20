@@ -319,7 +319,7 @@ function makeFace(input: MakeFaceInput): FontFaceRecord {
     format: "ttf" as const,
     instance: {
       weight: input.weight ?? 400,
-      style: input.style ?? ({ kind: "normal" } as FontStyle),
+      style: input.style ?? { kind: "normal" },
       stretchPercent: input.stretchPercent ?? 100,
       opticalSize: null,
       subfamilyLabel: null

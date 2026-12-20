@@ -40,7 +40,7 @@ function makeElement<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   className: string
 ): HTMLElementTagNameMap[K] {
-  const element = document.createElement(tag);
+  const element = createEl(tag);
   if (className.length > 0) {
     element.className = className;
   }
@@ -460,7 +460,7 @@ export class FontPicker {
     this.renderOptions({ preserveScroll: false });
     this.pinEnsureHighlighted();
     this.triggerElement.setAttribute("aria-expanded", "true");
-    const ownerDoc = this.element.ownerDocument ?? document;
+    const ownerDoc = this.element.ownerDocument ?? activeDocument;
     ownerDoc.addEventListener("pointerdown", this.handleDocumentPointerDown, true);
     if (this.searchInputElement !== null) {
       this.searchInputElement.focus();
@@ -564,7 +564,7 @@ export class FontPicker {
     this.cancelHoverTimer();
     this.cancelSearchRebuild();
     this.disconnectObservers();
-    const ownerDoc = this.element.ownerDocument ?? document;
+    const ownerDoc = this.element.ownerDocument ?? activeDocument;
     ownerDoc.removeEventListener("pointerdown", this.handleDocumentPointerDown, true);
     this.setPinned(null);
     if (this.popoverElement !== null) {

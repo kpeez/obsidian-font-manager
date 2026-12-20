@@ -1,24 +1,57 @@
-import eslint from "@eslint/js";
-import globals from "globals";
-import tseslint from "typescript-eslint";
+import { defineConfig, globalIgnores } from "eslint/config";
+import obsidianmd from "eslint-plugin-obsidianmd";
 
-export default tseslint.config(
-  eslint.configs.recommended,
-  ...tseslint.configs.recommended,
+export default defineConfig([
+  globalIgnores([
+    "main.js",
+    "node_modules/**",
+    "dist/**",
+    "playwright-report/**",
+    "test-results/**",
+    "tests/e2e/.harness.bundle.js",
+    "esbuild.config.mjs",
+    "playwright.config.ts",
+    "vitest.config.ts",
+    "tests/e2e/serve.mjs"
+  ]),
+  ...obsidianmd.configs.recommended,
   {
+    files: ["**/*.{ts,mts,cts}"],
     languageOptions: {
-      globals: {
-        ...globals.browser,
-        ...globals.node
+      parserOptions: {
+        projectService: true
       }
     },
     rules: {
       "@typescript-eslint/no-explicit-any": "error",
-      "@typescript-eslint/no-unused-vars": ["error", { "argsIgnorePattern": "^_" }],
-      "no-console": ["warn", { "allow": ["warn", "error"] }]
+      "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }]
     }
   },
   {
-    ignores: ["main.js", "node_modules/**", "dist/**", "playwright-report/**", "test-results/**", "tests/e2e/.harness.bundle.js"]
+    files: ["src/**/*.ts"],
+    rules: {
+      "obsidianmd/ui/sentence-case": [
+        "error",
+        {
+          enforceCamelCaseLower: true
+        }
+      ]
+    }
+  },
+  {
+    files: ["tests/**/*.ts"],
+    rules: {
+      "no-restricted-globals": "off"
+    }
+  },
+  {
+    files: ["eslint.config.mjs"],
+    languageOptions: {
+      parserOptions: {
+        projectService: {
+          allowDefaultProject: ["eslint.config.mjs"]
+        }
+      }
+    }
   }
-);
+]);

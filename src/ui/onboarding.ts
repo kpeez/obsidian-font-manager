@@ -10,14 +10,14 @@ export interface MountedComponent {
 const ONBOARDING_STEPS: readonly string[] = [
   "Choose or open the fonts folder.",
   "Drop font files in the folder, or import them.",
-  "Pick one font for Interface, Text, and Monospace below."
+  "Pick one font for interface, text, and monospace below."
 ];
 
 export function mountOnboarding(
   container: HTMLElement,
   host: FontManagerHostPort
 ): MountedComponent {
-  const wrapper = document.createElement("div");
+  const wrapper = createDiv();
   wrapper.className = "fm-onboarding";
   container.appendChild(wrapper);
 
@@ -42,25 +42,28 @@ export function mountOnboarding(
     wrapper.replaceChildren();
 
     if (!dismissed) {
-      const card = document.createElement("div");
+      const card = createDiv();
       card.className = "fm-onboarding-card";
       card.setAttribute("data-testid", "onboarding-card");
 
-      const title = document.createElement("h3");
-      title.textContent = "Add your fonts";
+      const title = createDiv({
+        cls: "fm-onboarding-title",
+        text: "Add your fonts",
+        attr: { role: "heading", "aria-level": "3" }
+      });
 
-      const list = document.createElement("ol");
+      const list = createEl("ol");
       for (const step of ONBOARDING_STEPS) {
-        const item = document.createElement("li");
+        const item = createEl("li");
         item.textContent = step;
         list.appendChild(item);
       }
 
-      const dismissButton = document.createElement("button");
+      const dismissButton = createEl("button");
       dismissButton.type = "button";
       dismissButton.setAttribute("data-testid", "onboarding-dismiss");
       dismissButton.appendChild(createIconElement("chevron-down"));
-      const dismissLabel = document.createElement("span");
+      const dismissLabel = createSpan();
       dismissLabel.textContent = "Dismiss";
       dismissButton.appendChild(dismissLabel);
       dismissButton.addEventListener(
@@ -78,12 +81,12 @@ export function mountOnboarding(
       return;
     }
 
-    const restoreButton = document.createElement("button");
+    const restoreButton = createEl("button");
     restoreButton.type = "button";
     restoreButton.className = "fm-onboarding-restore";
     restoreButton.setAttribute("data-testid", "onboarding-restore");
     restoreButton.appendChild(createIconElement("help-circle"));
-    const restoreLabel = document.createElement("span");
+    const restoreLabel = createSpan();
     restoreLabel.textContent = "Setup guide";
     restoreButton.appendChild(restoreLabel);
     restoreButton.addEventListener(

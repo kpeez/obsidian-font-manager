@@ -1,5 +1,6 @@
 import { Platform, normalizePath } from "obsidian";
 import { DEFAULT_FONTS_FOLDER } from "../settings";
+import { startTimeout, stopTimeout, type TimerHandle } from "../timers";
 import {
   classifyFolderPath,
   parseVaultPath,
@@ -298,9 +299,14 @@ function isExistsError(error: unknown): boolean {
   return error instanceof Error && error.message.toLowerCase().includes("exist");
 }
 
+type ImportFileOutcome =
+  | { readonly kind: "imported"; readonly path: string }
+  | { readonly kind: "existing" }
+  | { readonly kind: "failed" };
+
 function macrotaskYield(): Promise<void> {
   return new Promise<void>((resolve) => {
-    setTimeout(resolve, 0);
+    startTimeout(resolve, 0);
   });
 }
 
@@ -311,11 +317,11 @@ export class FontScanner {
   private cache: Map<string, FontCacheEntry> | null = null;
   private cacheLoadPromise: Promise<void> | null = null;
   private cacheDirty = false;
-  private saveTimer: ReturnType<typeof setTimeout> | null = null;
+  private saveTimer: TimerHandle | null = null;
   private lastFontsFolder = DEFAULT_FONTS_FOLDER;
   private lastAliases: Readonly<Record<string, FamilyAliasSetting>> = {};
   private watchCallback: ((snapshot: LibrarySnapshot) => void) | null = null;
-  private watchTimer: ReturnType<typeof setTimeout> | null = null;
+  private watchTimer: TimerHandle | null = null;
   private vaultDisposers: Array<() => void> = [];
   private fsWatcher: FsWatcherLike | null = null;
 
@@ -381,13 +387,12 @@ export class FontScanner {
   }
 
   private async loadCacheFromDisk(target: Map<string, FontCacheEntry>): Promise<void> {
-    const read = this.adapter.read;
-    if (typeof read !== "function") {
+    if (typeof this.adapter.read !== "function") {
       return;
     }
     let text: string;
     try {
-      text = await read.call(this.adapter, this.cachePath());
+      text = await this.adapter.read(this.cachePath());
     } catch {
       return;
     }
@@ -416,9 +421,9 @@ export class FontScanner {
 
   private scheduleCacheSave(): void {
     if (this.saveTimer !== null) {
-      clearTimeout(this.saveTimer);
+      stopTimeout(this.saveTimer);
     }
-    this.saveTimer = setTimeout(() => {
+    this.saveTimer = startTimeout(() => {
       this.saveTimer = null;
       void this.flushCache();
     }, CACHE_SAVE_DEBOUNCE_MS);
@@ -428,14 +433,13 @@ export class FontScanner {
   // a missing write method or a failed write keeps the in-memory cache.
   async flushCache(): Promise<void> {
     if (this.saveTimer !== null) {
-      clearTimeout(this.saveTimer);
+      stopTimeout(this.saveTimer);
       this.saveTimer = null;
     }
     if (!this.cacheDirty || this.cache === null) {
       return;
     }
-    const write = this.adapter.write;
-    if (typeof write !== "function") {
+    if (typeof this.adapter.write !== "function") {
       return;
     }
     const file: FontCacheFile = {
@@ -449,7 +453,7 @@ export class FontScanner {
       } catch {
         // The folder may already exist; the write below is the real test.
       }
-      await write.call(this.adapter, this.cachePath(), JSON.stringify(file));
+      await this.adapter.write(this.cachePath(), JSON.stringify(file));
       this.cacheDirty = false;
     } catch {
       const { warn } = this.scanWarningSink();
@@ -934,7 +938,7 @@ export class FontScanner {
     const bytes = await fsPromises.readFile(source.path);
     const copy = new Uint8Array(bytes.byteLength);
     copy.set(bytes);
-    return copy.buffer as ArrayBuffer;
+    return copy.buffer;
   }
 
   // Reports whether the fonts folder exists. Opening the folder in the OS
@@ -1045,20 +1049,20 @@ export class FontScanner {
           continue;
         }
         const outcome = await this.importDesktopFile(fsPromises, desktopFolder, name, bytes);
-        if (outcome === null) {
+        if (outcome.kind === "existing") {
           skippedExisting.push(name);
-        } else if (outcome === "failed") {
+        } else if (outcome.kind === "failed") {
           failed.push(name);
         } else {
-          imported.push(outcome);
+          imported.push(outcome.path);
         }
         continue;
       }
 
       const outcome = await this.importVaultFile(vaultFolder, name, bytes, imported);
-      if (outcome === null) {
+      if (outcome.kind === "existing") {
         skippedExisting.push(name);
-      } else if (outcome === "failed") {
+      } else if (outcome.kind === "failed") {
         failed.push(name);
       }
     }
@@ -1066,14 +1070,14 @@ export class FontScanner {
     return { imported, skippedExisting, skippedUnsupported, failed };
   }
 
-  // Returns the imported candidate path, null when every suffix collided,
+  // Returns the imported candidate path, "existing" when every suffix collided,
   // or "failed" on a write error.
   private async importVaultFile(
     folder: string,
     name: string,
     bytes: ArrayBuffer,
     imported: string[]
-  ): Promise<string | null | "failed"> {
+  ): Promise<ImportFileOutcome> {
     for (let suffix = 0; suffix <= MAX_IMPORT_SUFFIX; suffix += 1) {
       const candidateName = suffix === 0 ? name : insertImportSuffix(name, suffix);
       const candidate = normalizePath(joinPath(folder, candidateName));
@@ -1086,19 +1090,19 @@ export class FontScanner {
         } else if (typeof this.adapter.writeBinary === "function") {
           await this.adapter.writeBinary(candidate, bytes);
         } else {
-          return "failed";
+          return { kind: "failed" };
         }
       } catch (error) {
         if (isExistsError(error)) {
           continue;
         }
-        return "failed";
+        return { kind: "failed" };
       }
       this.removeCacheEntry(cacheKeyFor("vault", candidate));
       imported.push(candidate);
-      return candidate;
+      return { kind: "imported", path: candidate };
     }
-    return null;
+    return { kind: "existing" };
   }
 
   // Existence is checked, then the file is written. A concurrent writer can
@@ -1109,7 +1113,7 @@ export class FontScanner {
     folder: string,
     name: string,
     bytes: ArrayBuffer
-  ): Promise<string | null | "failed"> {
+  ): Promise<ImportFileOutcome> {
     for (let suffix = 0; suffix <= MAX_IMPORT_SUFFIX; suffix += 1) {
       const candidateName = suffix === 0 ? name : insertImportSuffix(name, suffix);
       const candidate = joinPath(folder, candidateName);
@@ -1125,12 +1129,12 @@ export class FontScanner {
       try {
         await fsPromises.writeFile(candidate, new Uint8Array(bytes));
       } catch {
-        return "failed";
+        return { kind: "failed" };
       }
       this.removeCacheEntry(cacheKeyFor("absolute", candidate));
-      return candidate;
+      return { kind: "imported", path: candidate };
     }
-    return null;
+    return { kind: "existing" };
   }
 
   // -------------------------------------------------------------------------
@@ -1155,7 +1159,7 @@ export class FontScanner {
 
   private clearWatchers(): void {
     if (this.watchTimer !== null) {
-      clearTimeout(this.watchTimer);
+      stopTimeout(this.watchTimer);
       this.watchTimer = null;
     }
     for (const disposer of this.vaultDisposers) {
@@ -1178,9 +1182,9 @@ export class FontScanner {
 
   private scheduleWatchRescan(delayMs: number): void {
     if (this.watchTimer !== null) {
-      clearTimeout(this.watchTimer);
+      stopTimeout(this.watchTimer);
     }
-    this.watchTimer = setTimeout(() => {
+    this.watchTimer = startTimeout(() => {
       this.watchTimer = null;
       const onUpdate = this.watchCallback;
       if (onUpdate === null) {
@@ -1224,11 +1228,10 @@ export class FontScanner {
       return watchedVaultFolders.some((folder) => matchesFolder(normalized, folder));
     };
 
-    const vaultOn = this.vault.on;
-    if (watchedVaultFolders.length > 0 && typeof vaultOn === "function") {
+    if (watchedVaultFolders.length > 0 && typeof this.vault.on === "function") {
       for (const eventName of VAULT_WATCH_EVENTS) {
         try {
-          const ref: unknown = vaultOn.call(this.vault, eventName, (...args: unknown[]) => {
+          const ref: unknown = this.vault.on(eventName, (...args: unknown[]) => {
             const first = args[0];
             const firstPath = isRecord(first) && typeof first.path === "string" ? first.path : undefined;
             const oldPath = eventName === "rename" && typeof args[1] === "string" ? args[1] : undefined;
@@ -1282,7 +1285,7 @@ export class FontScanner {
   dispose(): void {
     this.scanToken += 1;
     if (this.saveTimer !== null) {
-      clearTimeout(this.saveTimer);
+      stopTimeout(this.saveTimer);
       this.saveTimer = null;
     }
     this.clearWatchers();
