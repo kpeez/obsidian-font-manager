@@ -2,23 +2,61 @@
 
 Font Manager loads custom fonts across desktop and mobile Obsidian vaults without installing them on the operating system.
 
-## Features
+![Font Manager settings with live picker](docs/font-picker-open.png)
 
-- **Binary font metadata parser**: reads OpenType `name`, `OS/2`, `head`, `fvar`, and `post` tables across `.ttf`, `.otf`, `.ttc`, `.woff`, and `.woff2` files so family names such as `Geist Serif` and `IBM Plex Sans` appear cleanly without manual renaming.
-- **Single-family selection**: groups static weights, italics, optical sizes, and variable fonts into one family entry per typeface. Pick one font per role (Interface, Text, and Monospace) instead of adding bold and italic files by hand.
-- **Google-Fonts-style live picker**: renders sample text in the selected font on each role trigger and inside the searchable dropdown with live hover and keyboard previews, filter pills (`All`, `Variable`, `Multi-weight`, `Monospace`), and lazy `IntersectionObserver` loading.
-- **Compact folder bar**: accepts vault-relative folders (desktop and mobile) or absolute OS paths (desktop only), includes inline Open folder and counterclockwise Reload icon buttons on one row, supports file import, and auto-reloads when the folder path changes.
-- **Collapsible onboarding**: guides new users in three steps and collapses out of the way behind a subtle restore toggle.
-- **Custom aliases and per-note CSS**: edit any family's CSS name while keeping its `.font-<slug>` class stable so existing notes never break. Copy frontmatter (`cssclasses: [font-<slug>]`), CSS class, or quoted CSS family name in one click, and load unused families for per-note CSS only.
-- **Force style and Advanced controls**: toggle `!important` role overrides against stubborn community themes, set an optional secondary fallback font per role for mixed scripts, toggle cross-platform emoji fallback, edit preview specimen text, and inspect scan diagnostics.
-- **Fast startup and clean teardown**: loads only active and pinned families through the Web `FontFace` API (no multi-megabyte base64 stylesheets), caches metadata in `font-cache.json` keyed by path, size, and mtime, and deletes every registered face and stylesheet on unload.
+## Installation
+
+### Community plugins
+
+Once approved in the Obsidian Community Plugins directory:
+
+1. Open **Settings** > **Community plugins** and turn off **Restricted mode**.
+2. Select **Browse** and search for **Font Manager**.
+3. Select **Install**, then **Enable**.
+
+### BRAT (beta testing)
+
+1. Install the [BRAT](https://github.com/TfTHacker/obsidian42-brat) community plugin.
+2. Open **Settings** > **BRAT** and select **Add beta plugin**.
+3. Enter `kpeez/obsidian-font-manager` and select **Add plugin**.
+4. Enable **Font Manager** under **Settings** > **Community plugins**.
+
+### Manual
+
+Download `manifest.json`, `main.js`, and `styles.css` from the latest GitHub Release into `<vault>/.obsidian/plugins/font-manager/`, then enable **Font Manager** in **Settings** > **Community plugins**.
+
+## Quick start
+
+1. Open **Settings** > **Font Manager**.
+2. Keep the default `fonts` vault folder (works on desktop and mobile) or pick an absolute OS folder on desktop.
+3. Drop `.ttf`, `.otf`, `.ttc`, `.woff`, or `.woff2` files into the folder, or select **Import**.
+4. Pick one font family each for **Interface**, **Text**, and **Monospace**.
+
+![Font Manager settings overview](docs/settings-dark.png)
+
+## What is included
+
+- **Binary font metadata parser**: reads OpenType `name`, `OS/2`, `head`, `fvar`, and `post` tables so families such as `Geist Serif` and `IBM Plex Sans` group cleanly without renaming files.
+- **Single-family role pickers**: groups static weights, italics, optical sizes, and variable axes into one searchable Google-Fonts-style picker per role with live hover specimens and filter pills (`All`, `Variable`, `Multi-weight`, `Monospace`).
+- **Compact folder bar**: edits vault-relative or desktop-only absolute paths with inline open-folder and reload controls, file import, and automatic debounced reloads.
+- **Custom aliases and per-note CSS**: rename a family's CSS alias while keeping its `.font-<slug>` class stable, copy frontmatter (`cssclasses: [font-<slug>]`), CSS class, or quoted family name in one click, and load unused families for per-note overrides.
+- **Force style and advanced fallbacks**: toggle `!important` role overrides for stubborn themes, assign per-role secondary fallback fonts for mixed scripts, toggle cross-platform emoji fallback, customize preview text, and inspect scan diagnostics.
+- **Fast startup and clean teardown**: loads only active and pinned families via the Web `FontFace` API, caches metadata in `font-cache.json`, and removes every face and stylesheet on unload.
+
+![Note typography rendered with custom fonts](docs/note-typography.png)
+
+![Per-note font override using cssclasses](docs/per-note-override.png)
 
 ## Development
 
 ```bash
 bun install
-bun run check      # typecheck, lint, Vitest unit suite, production build
+bun run check      # typecheck, lint (with eslint-plugin-obsidianmd), Vitest suite, production build
 bun run test:e2e   # Playwright Chromium UI and 520-family scale suite
 ```
 
 Build outputs `main.js` at the repository root alongside `manifest.json` and `styles.css`.
+
+## License
+
+MIT License. See [LICENSE](LICENSE).
