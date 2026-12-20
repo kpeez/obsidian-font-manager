@@ -45,12 +45,17 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-function loadDesktopModule(name: string): unknown | null {
+function loadDesktopModule(name: string): unknown {
   if (!Platform.isDesktopApp) {
     return null;
   }
   try {
-    const req = (globalThis as { require?: unknown }).require;
+    const req: unknown =
+      typeof window !== "undefined" && "require" in window
+        ? (window as { require?: unknown }).require
+        : typeof require === "function"
+          ? require
+          : undefined;
     if (typeof req !== "function") {
       return null;
     }
@@ -65,7 +70,7 @@ function loadElectron(): ElectronModuleLike | null {
   if (!isRecord(mod)) {
     return null;
   }
-  return mod as ElectronModuleLike;
+  return mod;
 }
 
 function loadElectronRemoteDialog(): ElectronDialogLike | null {
@@ -129,7 +134,7 @@ export default class FontManagerPlugin extends Plugin implements FontHostPlugin 
     const manifestDir = this.manifest.dir ?? `${this.app.vault.configDir}/plugins/${this.manifest.id}`;
 
     this.scanner = new FontScanner({
-      app: this.app as unknown as ConstructorParameters<typeof FontScanner>[0]["app"],
+      app: this.app,
       manifestDir,
       isDesktop: Platform.isDesktopApp,
       onWarning: (message) => {
@@ -194,14 +199,14 @@ export default class FontManagerPlugin extends Plugin implements FontHostPlugin 
       name: "Reload custom fonts",
       callback: () => {
         void this.controller.reloadFonts().then(() => {
-          new Notice("Font Manager: fonts reloaded.");
+          new Notice("Fonts reloaded.");
         });
       }
     });
 
     this.addCommand({
       id: "open-settings",
-      name: "Open Font Manager settings",
+      name: "Open settings",
       callback: () => {
         const settingApi = (this.app as unknown as { setting?: InternalSettingApi }).setting;
         settingApi?.open?.();
@@ -254,7 +259,7 @@ export default class FontManagerPlugin extends Plugin implements FontHostPlugin 
 
   private async browseFontsFolder(): Promise<string | null> {
     if (!Platform.isDesktopApp) {
-      new Notice("Browsing OS folders is available on desktop. Enter a vault path or use Import.");
+      new Notice("Browsing OS folders is available on desktop. Enter a vault path or use import.");
       return null;
     }
     const dialog = loadElectronRemoteDialog();
@@ -286,9 +291,8 @@ export default class FontManagerPlugin extends Plugin implements FontHostPlugin 
       new Notice("Opening folders in the file manager is available on desktop.");
       return;
     }
-    const electron = loadElectron();
-    const openPath = electron?.shell?.openPath;
-    if (typeof openPath !== "function") {
+    const shell = loadElectron()?.shell;
+    if (typeof shell?.openPath !== "function") {
       new Notice("Cannot open folders on this platform.");
       return;
     }
@@ -326,7 +330,7 @@ export default class FontManagerPlugin extends Plugin implements FontHostPlugin 
       new Notice("Could not resolve the fonts folder path.");
       return;
     }
-    const errorMessage = await openPath(targetPath);
+    const errorMessage = await shell.openPath(targetPath);
     if (typeof errorMessage === "string" && errorMessage.length > 0) {
       new Notice(`Could not open folder: ${errorMessage}`);
     }

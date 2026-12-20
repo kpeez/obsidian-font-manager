@@ -108,7 +108,7 @@ interface FakeEntry {
 function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
   const copy = new Uint8Array(bytes.byteLength);
   copy.set(bytes);
-  return copy.buffer as ArrayBuffer;
+  return copy.buffer;
 }
 
 function must<T>(value: T | undefined, label: string): T {

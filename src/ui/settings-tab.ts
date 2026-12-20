@@ -27,6 +27,10 @@ export class FontManagerSettingsTab extends PluginSettingTab {
     this.hostPlugin = plugin;
   }
 
+  override getSettingDefinitions() {
+    return [];
+  }
+
   override display(): void {
     const ownerWin = this.containerEl.ownerDocument?.defaultView ?? null;
     if (ownerWin !== null && ownerWin !== this.attachedWindow) {

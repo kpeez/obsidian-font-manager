@@ -20,19 +20,19 @@ export function mountAdvancedPanel(
   let disposed = false;
   const disposers: Array<() => void> = [];
   const pickers: FontPicker[] = [];
-  let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+  let debounceTimer: number | null = null;
 
-  const element = document.createElement("details");
+  const element = createEl("details");
   element.className = "fm-advanced";
   element.setAttribute("data-testid", "advanced-panel");
   element.removeAttribute("open");
 
-  const summary = document.createElement("summary");
+  const summary = createEl("summary");
   summary.className = "fm-advanced-summary";
   summary.textContent = "Advanced";
   element.appendChild(summary);
 
-  const body = document.createElement("div");
+  const body = createDiv();
   body.className = "fm-advanced-body";
   element.appendChild(body);
 
@@ -53,17 +53,17 @@ export function mountAdvancedPanel(
     checked: boolean,
     onChange: (checked: boolean) => void
   ): HTMLInputElement {
-    const row = document.createElement("div");
+    const row = createDiv();
     row.className = "fm-advanced-row";
-    const label = document.createElement("label");
-    const toggle = document.createElement("input");
+    const label = createEl("label");
+    const toggle = createEl("input");
     toggle.type = "checkbox";
     toggle.setAttribute("data-testid", testId);
     toggle.checked = checked;
     listen(toggle, "change", () => {
       onChange(toggle.checked);
     });
-    const labelSpan = document.createElement("span");
+    const labelSpan = createSpan();
     labelSpan.textContent = labelText;
     label.appendChild(toggle);
     label.appendChild(labelSpan);
@@ -90,7 +90,7 @@ export function mountAdvancedPanel(
         : role === "text"
           ? "Text"
           : "Monospace";
-    const wrapper = document.createElement("div");
+    const wrapper = createDiv();
     wrapper.className = "fm-advanced-fallback";
     wrapper.setAttribute("data-role", role);
     body.appendChild(wrapper);
@@ -123,14 +123,14 @@ export function mountAdvancedPanel(
     }
   );
 
-  const specimenRow = document.createElement("div");
+  const specimenRow = createDiv();
   specimenRow.className = "fm-advanced-row";
-  const specimenLabel = document.createElement("label");
+  const specimenLabel = createEl("label");
   specimenInputCounter += 1;
   const specimenInputId = `fm-specimen-text-input-${specimenInputCounter}`;
   specimenLabel.htmlFor = specimenInputId;
   specimenLabel.textContent = "Preview text";
-  const specimenInput = document.createElement("input");
+  const specimenInput = createEl("input");
   specimenInput.type = "text";
   specimenInput.id = specimenInputId;
   specimenInput.className = "fm-specimen-text-input";
@@ -142,7 +142,7 @@ export function mountAdvancedPanel(
 
   function clearPendingCommit(): void {
     if (debounceTimer !== null) {
-      clearTimeout(debounceTimer);
+      window.clearTimeout(debounceTimer);
       debounceTimer = null;
     }
   }
@@ -160,7 +160,7 @@ export function mountAdvancedPanel(
 
   listen(specimenInput, "input", () => {
     clearPendingCommit();
-    debounceTimer = setTimeout(() => {
+    debounceTimer = window.setTimeout(() => {
       debounceTimer = null;
       commitSpecimen();
     }, 300);
@@ -180,7 +180,7 @@ export function mountAdvancedPanel(
     commitSpecimen();
   });
 
-  const diagnosticsPanel = document.createElement("div");
+  const diagnosticsPanel = createDiv();
   diagnosticsPanel.className = "fm-diagnostics";
   diagnosticsPanel.setAttribute("data-testid", "diagnostics-panel");
 
@@ -188,12 +188,12 @@ export function mountAdvancedPanel(
     labelText: string,
     testId: string
   ): HTMLSpanElement {
-    const row = document.createElement("div");
+    const row = createDiv();
     row.className = "fm-diagnostics-row";
-    const labelSpan = document.createElement("span");
+    const labelSpan = createSpan();
     labelSpan.className = "fm-diagnostics-label";
     labelSpan.textContent = labelText;
-    const valueSpan = document.createElement("span");
+    const valueSpan = createSpan();
     valueSpan.setAttribute("data-testid", testId);
     row.appendChild(labelSpan);
     row.appendChild(valueSpan);
@@ -236,7 +236,7 @@ export function mountAdvancedPanel(
     const settings = host.getSettings();
     forceStyleToggle.checked = settings.forceStyle;
     emojiFallbackToggle.checked = settings.emojiFallback;
-    if (!specimenFocused && (container.ownerDocument ?? document).activeElement !== specimenInput) {
+    if (!specimenFocused && (container.ownerDocument ?? activeDocument).activeElement !== specimenInput) {
       specimenInput.value = settings.previewText;
     }
     updateDiagnostics();

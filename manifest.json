@@ -5,5 +5,6 @@
   "minAppVersion": "1.4.0",
   "description": "Manage custom fonts with automatic family grouping, live Google-Fonts-style previews, custom name aliases, and per-note overrides.",
   "author": "Kyle Puhger",
+  "authorUrl": "https://github.com/kpeez",
   "isDesktopOnly": false
 }

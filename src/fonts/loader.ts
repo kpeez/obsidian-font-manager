@@ -1,4 +1,5 @@
 import { FONT_ROLES } from "../types";
+import { startTimeout, stopTimeout } from "../timers";
 import type {
   FaceId,
   FamilyId,
@@ -102,12 +103,18 @@ function isWindowLike(value: unknown): value is WindowLike {
 }
 
 function globalWindowLike(): WindowLike | null {
-  const candidate: unknown = globalThis;
+  if (typeof window === "undefined") {
+    return null;
+  }
+  const candidate: unknown = window;
   return isWindowLike(candidate) ? candidate : null;
 }
 
 function globalFontFaceCtor(): FontFaceConstructorLike | null {
-  const candidate: unknown = globalThis;
+  if (typeof window === "undefined") {
+    return null;
+  }
+  const candidate: unknown = window;
   if (!isRecordValue(candidate)) {
     return null;
   }
@@ -241,16 +248,22 @@ function registrationNames(family: FontFamilyRecord): string[] {
   return names;
 }
 
+function isFamilyArray(
+  value: LibrarySnapshot | PluginSettings | readonly FontFamilyRecord[]
+): value is readonly FontFamilyRecord[] {
+  return Array.isArray(value);
+}
+
 function snapshotFamilies(
   snapshot: LibrarySnapshot | readonly FontFamilyRecord[]
 ): FontFamilyRecord[] {
-  if (Array.isArray(snapshot)) {
+  if (isFamilyArray(snapshot)) {
     return [...snapshot];
   }
   if (isRecordValue(snapshot) && Array.isArray(snapshot["families"])) {
     return [...(snapshot["families"] as FontFamilyRecord[])];
   }
-  const byId = (snapshot as LibrarySnapshot).byId;
+  const byId = snapshot.byId;
   if (byId !== undefined && byId !== null && typeof byId.values === "function") {
     return [...byId.values()];
   }
@@ -261,10 +274,10 @@ function snapshotFamilyById(
   snapshot: LibrarySnapshot | readonly FontFamilyRecord[],
   familyId: FamilyId
 ): FontFamilyRecord | undefined {
-  if (Array.isArray(snapshot)) {
+  if (isFamilyArray(snapshot)) {
     return snapshot.find((family) => family.familyId === familyId);
   }
-  const byId = (snapshot as LibrarySnapshot).byId;
+  const byId = snapshot.byId;
   if (byId !== undefined && byId !== null && typeof byId.get === "function") {
     const found = byId.get(familyId);
     if (found !== undefined) {
@@ -509,10 +522,10 @@ export class ActiveFontLoader {
       return Promise.resolve();
     }
     let families: FontFamilyRecord[];
-    if (Array.isArray(first)) {
+    if (isFamilyArray(first)) {
       families = [...first];
     } else if (second !== undefined) {
-      const ids = requiredFamilyIds(first as PluginSettings, second);
+      const ids = requiredFamilyIds(first, second);
       const resolved: FontFamilyRecord[] = [];
       for (const id of ids) {
         const family = snapshotFamilyById(second, id);
@@ -625,7 +638,7 @@ export class ActiveFontLoader {
           await operation();
           resolve();
         } catch (error: unknown) {
-          reject(error);
+          reject(error instanceof Error ? error : new Error(messageOf(error)));
         }
       });
       this.drainOperationQueue();
@@ -704,7 +717,7 @@ export class ActiveFontLoader {
     try {
       readPromise = Promise.resolve(this.reader(source));
     } catch (error: unknown) {
-      readPromise = Promise.reject(error);
+      readPromise = Promise.reject(error instanceof Error ? error : new Error(messageOf(error)));
     }
     this.pendingReads.set(signature, readPromise);
     void readPromise.then(
@@ -757,7 +770,7 @@ export class ActiveFontLoader {
     const all = Promise.all(loadedPromises);
     return new Promise<void>((resolve) => {
       let settled = false;
-      const timer = setTimeout(() => {
+      const timer = startTimeout(() => {
         if (settled) {
           return;
         }
@@ -789,7 +802,7 @@ export class ActiveFontLoader {
             return;
           }
           settled = true;
-          clearTimeout(timer);
+          stopTimeout(timer);
           if (this.isCurrentEntry(entry)) {
             this.states.set(entry.faceId, { kind: "loaded" });
           }
@@ -800,7 +813,7 @@ export class ActiveFontLoader {
             return;
           }
           settled = true;
-          clearTimeout(timer);
+          stopTimeout(timer);
           if (this.isCurrentEntry(entry)) {
             this.states.set(entry.faceId, { kind: "error", message: messageOf(error) });
             this.removeLoadedEntry(entry, true);
@@ -1425,7 +1438,7 @@ export class PreviewFontLoader implements PreviewLoaderPort {
     const all = Promise.all(loadedPromises);
     return new Promise<void>((resolve) => {
       let settled = false;
-      const timer = setTimeout(() => {
+      const timer = startTimeout(() => {
         if (settled) {
           return;
         }
@@ -1458,7 +1471,7 @@ export class PreviewFontLoader implements PreviewLoaderPort {
             return;
           }
           settled = true;
-          clearTimeout(timer);
+          stopTimeout(timer);
           if (this.isCurrentPreview(entry, generation)) {
             this.setPreviewState(entry, { kind: "ready", cssFamily: entry.cssFamily });
           }
@@ -1469,7 +1482,7 @@ export class PreviewFontLoader implements PreviewLoaderPort {
             return;
           }
           settled = true;
-          clearTimeout(timer);
+          stopTimeout(timer);
           if (this.isCurrentPreview(entry, generation)) {
             entry.buffer = null;
             this.deletePreviewFaces(entry);

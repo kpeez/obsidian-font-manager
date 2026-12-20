@@ -859,7 +859,7 @@ async function decompressWithStream(
   data: Uint8Array,
   cap: number
 ): Promise<StreamResult> {
-  const ctor = (globalThis as { DecompressionStream?: unknown }).DecompressionStream;
+  const ctor: unknown = typeof DecompressionStream === "function" ? DecompressionStream : null;
   if (typeof ctor !== "function") {
     return { status: "unavailable" };
   }
@@ -867,7 +867,7 @@ async function decompressWithStream(
     const stream = new (ctor as new (f: string) => TransformStream<Uint8Array, Uint8Array>)(format);
     const copy = new Uint8Array(data.length);
     copy.set(data);
-    const body = new Response(new Blob([copy.buffer as ArrayBuffer])).body;
+    const body = new Response(new Blob([copy.buffer])).body;
     if (body === null) {
       return { status: "failed" };
     }

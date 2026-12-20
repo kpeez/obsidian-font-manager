@@ -32,7 +32,7 @@ export function mountFolderBar(
   container: HTMLElement,
   host: FontManagerHostPort
 ): MountedComponent {
-  const wrapper = document.createElement("div");
+  const wrapper = createDiv();
   wrapper.className = "fm-folder-bar";
   wrapper.setAttribute("data-testid", "fonts-folder-bar");
   container.appendChild(wrapper);
@@ -55,21 +55,21 @@ export function mountFolderBar(
   const inputId = `fm-fonts-folder-input-${nextFolderInputId}`;
   nextFolderInputId += 1;
 
-  const label = document.createElement("label");
+  const label = createEl("label");
   label.htmlFor = inputId;
   label.textContent = "Fonts folder";
 
-  const input = document.createElement("input");
+  const input = createEl("input");
   input.id = inputId;
   input.type = "text";
   input.setAttribute("data-testid", "fonts-folder-input");
   input.value = host.getSettings().fontsFolder;
 
-  const badge = document.createElement("span");
+  const badge = createSpan();
   badge.setAttribute("data-testid", "fonts-folder-path-badge");
   badge.textContent = "Desktop only";
 
-  const statusSpan = document.createElement("span");
+  const statusSpan = createSpan();
   statusSpan.setAttribute("data-testid", "fonts-folder-reload-state");
 
   function renderStatus(status: ScanStatus): void {
@@ -156,10 +156,10 @@ export function mountFolderBar(
 
   let browseButton: HTMLButtonElement | null = null;
   if (host.isDesktop) {
-    browseButton = document.createElement("button");
+    browseButton = createEl("button");
     browseButton.type = "button";
     browseButton.setAttribute("data-testid", "fonts-folder-browse");
-    const browseLabel = document.createElement("span");
+    const browseLabel = createSpan();
     browseLabel.textContent = "Browse";
     browseButton.appendChild(browseLabel);
     browseButton.addEventListener(
@@ -180,19 +180,19 @@ export function mountFolderBar(
     );
   }
 
-  const importButton = document.createElement("button");
+  const importButton = createEl("button");
   importButton.type = "button";
   importButton.setAttribute("data-testid", "fonts-folder-import");
-  const importLabel = document.createElement("span");
+  const importLabel = createSpan();
   importLabel.textContent = "Import";
   importButton.appendChild(importLabel);
 
-  const fileInput = document.createElement("input");
+  const fileInput = createEl("input");
   fileInput.type = "file";
+  fileInput.className = "fm-file-input-hidden";
   fileInput.multiple = true;
   fileInput.accept = ".ttf,.otf,.woff,.woff2,.ttc";
   fileInput.hidden = true;
-  fileInput.style.display = "none";
 
   importButton.addEventListener(
     "click",
@@ -231,7 +231,7 @@ export function mountFolderBar(
     { signal }
   );
 
-  const openButton = document.createElement("button");
+  const openButton = createEl("button");
   openButton.type = "button";
   openButton.setAttribute("data-testid", "fonts-folder-open");
   openButton.setAttribute("aria-label", "Open folder");
@@ -245,7 +245,7 @@ export function mountFolderBar(
     { signal }
   );
 
-  const reloadButton = document.createElement("button");
+  const reloadButton = createEl("button");
   reloadButton.type = "button";
   reloadButton.setAttribute("data-testid", "fonts-folder-reload");
   reloadButton.setAttribute("aria-label", "Reload fonts");
@@ -287,7 +287,7 @@ export function mountFolderBar(
       if (disposed) {
         return;
       }
-      if (!inputFocused && (container.ownerDocument ?? document).activeElement !== input) {
+      if (!inputFocused && (container.ownerDocument ?? activeDocument).activeElement !== input) {
         const nextFolder = host.getSettings().fontsFolder;
         input.value = nextFolder;
         lastImmediateValue = nextFolder;

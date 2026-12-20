@@ -128,7 +128,7 @@
   border-radius: var(--fm-card-radius);
 }
 
-.font-manager-settings .fm-onboarding-card > h3 {
+.font-manager-settings .fm-onboarding-card > .fm-onboarding-title {
   grid-column: 1;
   grid-row: 1;
   margin: 0;
@@ -189,6 +189,10 @@
   background: var(--fm-card-bg);
   border: var(--fm-card-border);
   border-radius: var(--fm-card-radius);
+}
+
+.font-manager-settings .fm-file-input-hidden {
+  display: none;
 }
 
 .font-manager-settings .fm-folder-bar > label {

@@ -45,20 +45,22 @@ export function mountLibraryPanel(
   let filterDisposers: Array<() => void> = [];
   let focusedAliasState: FocusedAliasState | null = null;
 
-  const element = document.createElement("div");
+  const element = createDiv();
   element.className = "fm-library";
   element.setAttribute("data-testid", "font-library");
 
-  const heading = document.createElement("h3");
-  heading.className = "fm-library-heading";
-  heading.textContent = "Font Library & Per-Note CSS";
+  const heading = createDiv({
+    cls: "fm-library-heading",
+    text: "Font library & per-note CSS",
+    attr: { role: "heading", "aria-level": "3" }
+  });
   element.appendChild(heading);
 
-  const rowsContainer = document.createElement("div");
+  const rowsContainer = createDiv();
   rowsContainer.className = "fm-library-rows";
   element.appendChild(rowsContainer);
 
-  const emptyWarning = document.createElement("div");
+  const emptyWarning = createDiv();
   emptyWarning.className = "fm-library-empty-warning";
   emptyWarning.setAttribute("data-testid", "fonts-empty-warning");
   emptyWarning.textContent =
@@ -77,7 +79,7 @@ export function mountLibraryPanel(
   }
 
   async function copyText(text: string, kind: string): Promise<void> {
-    const ownerDoc = container.ownerDocument ?? document;
+    const ownerDoc = container.ownerDocument ?? activeDocument;
     const ownerWin = ownerDoc.defaultView;
     try {
       const clipboard = ownerWin?.navigator?.clipboard ?? navigator.clipboard;
@@ -87,32 +89,9 @@ export function mountLibraryPanel(
         return;
       }
     } catch {
-      // Fall through to the textarea fallback below.
+      // Fall through to the failure notice below.
     }
-
-    const textarea = ownerDoc.createElement("textarea");
-    textarea.value = text;
-    textarea.style.position = "fixed";
-    textarea.style.opacity = "0";
-    (ownerDoc.body ?? ownerDoc.documentElement).appendChild(textarea);
-    let copied = false;
-    try {
-      textarea.select();
-      copied =
-        typeof ownerDoc.execCommand === "function"
-          ? ownerDoc.execCommand("copy")
-          : false;
-    } catch {
-      copied = false;
-    } finally {
-      textarea.remove();
-    }
-
-    if (copied) {
-      host.notify(`Copied ${kind}`);
-    } else {
-      host.notify("Copy failed. Select the text and copy manually.");
-    }
+    host.notify("Copy failed. Select the text and copy manually.");
   }
 
   function createCopyButton(
@@ -121,12 +100,12 @@ export function mountLibraryPanel(
     text: string,
     kind: string
   ): HTMLButtonElement {
-    const button = document.createElement("button");
+    const button = createEl("button");
     button.type = "button";
     button.className = "fm-copy-button";
     button.setAttribute("data-testid", testId);
     button.appendChild(createIconElement("copy"));
-    const labelSpan = document.createElement("span");
+    const labelSpan = createSpan();
     labelSpan.textContent = label;
     button.appendChild(labelSpan);
     listen(
@@ -141,19 +120,19 @@ export function mountLibraryPanel(
   }
 
   function createRow(family: FontFamilyRecord): HTMLElement {
-    const row = document.createElement("div");
+    const row = createDiv();
     row.className = "fm-library-row";
     row.setAttribute("data-testid", "library-row");
     row.setAttribute("data-family-id", family.familyId);
     row.setAttribute("data-slug", family.slug);
 
-    const nameSpan = document.createElement("span");
+    const nameSpan = createSpan();
     nameSpan.className = "fm-library-row-name";
     nameSpan.setAttribute("data-testid", "library-row-name");
     nameSpan.textContent = family.effectiveName;
     row.appendChild(nameSpan);
 
-    const aliasInput = document.createElement("input");
+    const aliasInput = createEl("input");
     aliasInput.type = "text";
     aliasInput.className = "fm-library-alias-input";
     aliasInput.setAttribute("data-testid", "library-alias-input");
@@ -231,7 +210,7 @@ export function mountLibraryPanel(
     );
     row.appendChild(aliasInput);
 
-    const badgesSpan = document.createElement("span");
+    const badgesSpan = createSpan();
     badgesSpan.className = "fm-library-row-badges";
     badgesSpan.setAttribute("data-testid", "library-row-badges");
     badgesSpan.textContent = familyBadges(family).join(" · ");
@@ -263,9 +242,9 @@ export function mountLibraryPanel(
       )
     );
 
-    const toggleLabel = document.createElement("label");
+    const toggleLabel = createEl("label");
     toggleLabel.className = "fm-switch";
-    const toggle = document.createElement("input");
+    const toggle = createEl("input");
     toggle.type = "checkbox";
     toggle.setAttribute("data-testid", "library-load-per-note-toggle");
     toggle.checked = family.loadForPerNote;
@@ -279,7 +258,7 @@ export function mountLibraryPanel(
       },
       rowDisposers
     );
-    const toggleText = document.createElement("span");
+    const toggleText = createSpan();
     toggleText.textContent = "Load for per-note CSS";
     toggleLabel.appendChild(toggle);
     toggleLabel.appendChild(toggleText);
@@ -300,7 +279,7 @@ export function mountLibraryPanel(
     let focusedValue: string | null = null;
     let focusedSelectionStart: number | null = null;
     let focusedSelectionEnd: number | null = null;
-    const active = (container.ownerDocument ?? document).activeElement;
+    const active = (container.ownerDocument ?? activeDocument).activeElement;
     if (
       active !== null &&
       active.tagName === "INPUT" &&
@@ -330,7 +309,7 @@ export function mountLibraryPanel(
     const shouldShowFilter = families.length > 10;
     if (shouldShowFilter) {
       if (filterInput === null) {
-        filterInput = document.createElement("input");
+        filterInput = createEl("input");
         filterInput.type = "text";
         filterInput.className = "fm-library-filter-input";
         filterInput.setAttribute("data-testid", "library-filter-input");
@@ -379,9 +358,9 @@ export function mountLibraryPanel(
         if (rowElement.getAttribute("data-family-id") !== focusedFamilyId) {
           continue;
         }
-        const restoredInput = rowElement.querySelector(
+        const restoredInput = rowElement.querySelector<HTMLInputElement>(
           "input[data-testid='library-alias-input']"
-        ) as HTMLInputElement | null;
+        );
         if (restoredInput !== null) {
           if (focusedValue !== null && focusedValue.trim().length > 0) {
             restoredInput.value = focusedValue;

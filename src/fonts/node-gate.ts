@@ -36,7 +36,7 @@ export function isDesktopApp(): boolean {
 
 const moduleCache = new Map<string, unknown>();
 
-function rawRequire(name: string): unknown | null {
+function rawRequire(name: string): unknown {
   const cached = moduleCache.get(name);
   if (cached !== undefined) {
     return cached;
@@ -45,7 +45,12 @@ function rawRequire(name: string): unknown | null {
     return null;
   }
   try {
-    const req = (globalThis as { require?: unknown }).require;
+    const req: unknown =
+      typeof window !== "undefined" && "require" in window
+        ? (window as { require?: unknown }).require
+        : typeof require === "function"
+          ? require
+          : undefined;
     if (typeof req !== "function") {
       return null;
     }

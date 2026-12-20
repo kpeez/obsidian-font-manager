@@ -64,9 +64,9 @@ describe("folder path classification", () => {
   it("classifies vault-relative and absolute desktop paths cleanly", () => {
     expect(classifyFolderPath("fonts/")).toEqual({ kind: "vault", path: "fonts" });
     expect(classifyFolderPath("./assets\\fonts/")).toEqual({ kind: "vault", path: "assets/fonts" });
-    expect(classifyFolderPath("/Users/kyle/Library/Fonts/")).toEqual({
+    expect(classifyFolderPath("/Users/example/Library/Fonts/")).toEqual({
       kind: "absolute",
-      path: "/Users/kyle/Library/Fonts"
+      path: "/Users/example/Library/Fonts"
     });
     expect(classifyFolderPath("~/Library/Fonts/")).toEqual({
       kind: "absolute",

@@ -68,7 +68,7 @@ function makeGuess(spec: FaceSpec, isVariable: boolean) {
   return {
     familyGuess: spec.familyGuess ?? spec.nameId1 ?? spec.nameId16 ?? "Unknown",
     weight: spec.weight ?? null,
-    style: spec.style ?? ({ kind: "normal" } as FontStyle),
+    style: spec.style ?? { kind: "normal" },
     stretchPercent: spec.stretchPercent ?? null,
     opticalSize: spec.opticalSize ?? null,
     subfamilyLabel: spec.subfamilyLabel ?? null,

@@ -266,8 +266,8 @@ function resolveDocument(input: WindowOrDocument): DocumentLike | null {
 }
 
 function globalDocument(): DocumentLike | null {
-  if (isRecord(globalThis) && "document" in globalThis) {
-    const doc = globalThis["document"];
+  if (typeof window !== "undefined" && "document" in window) {
+    const doc: unknown = window.document;
     return isDocumentLike(doc) ? doc : null;
   }
   return null;
