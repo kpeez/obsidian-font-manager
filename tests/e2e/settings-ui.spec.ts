@@ -162,7 +162,7 @@ test.describe("settings UI harness", () => {
 
     // Fill the absolute path and assert the badge promptly, then replace it below
     // before its 400ms debounce pause elapses, so only one further scan fires.
-    await input.fill("/Users/kyle/MyFonts");
+    await input.fill("/Users/example/MyFonts");
     await expect(badge).toBeVisible();
 
     await input.fill("");
@@ -175,7 +175,7 @@ test.describe("settings UI harness", () => {
     await expect(badge).toBeHidden();
 
     await page.getByTestId("fonts-folder-browse").click();
-    await expect(input).toHaveValue("/Users/kyle/Library/Fonts");
+    await expect(input).toHaveValue("/Users/example/Library/Fonts");
     await expect(badge).toBeVisible();
   });
 

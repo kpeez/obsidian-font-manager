@@ -1,5 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { homedir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { expandHome, isDesktopApp, loadFsPromises, loadZlib } from "../src/fonts/node-gate";
 import { PARSER_VERSION, parseFilenameGuess, parseFontBytes, parseFontFromReader } from "../src/fonts/parser";
@@ -764,7 +766,9 @@ describe("slice reader discipline", () => {
   });
 });
 
-const REAL_DIR = "/Users/kyle/obsidian-plugin-dev/fonts";
+const REAL_DIR =
+  process.env.OBSIDIAN_FONT_FIXTURES_DIR ??
+  join(homedir(), "obsidian-plugin-dev", "fonts");
 
 function realFormat(name: string): FontFormat {
   if (name.endsWith(".woff2")) {

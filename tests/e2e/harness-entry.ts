@@ -510,7 +510,7 @@ class HarnessHost implements FontManagerHostPort {
   }
 
   async browseFontsFolder(): Promise<string | null> {
-    return "/Users/kyle/Library/Fonts";
+    return "/Users/example/Library/Fonts";
   }
 
   async openFontsFolder(): Promise<void> {
