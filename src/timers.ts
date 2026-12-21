@@ -1,18 +1,20 @@
-export type TimerHandle = number | ReturnType<typeof setTimeout>;
+export type TimerHandle = () => void;
 
 export function startTimeout(callback: () => void, ms: number): TimerHandle {
   if (typeof window !== "undefined") {
-    return window.setTimeout(callback, ms);
+    const id = window.setTimeout(callback, ms);
+    return () => {
+      window.clearTimeout(id);
+    };
   }
   const schedule = setTimeout;
-  return schedule(callback, ms);
+  const cancel = clearTimeout;
+  const id = schedule(callback, ms);
+  return () => {
+    cancel(id);
+  };
 }
 
 export function stopTimeout(handle: TimerHandle): void {
-  if (typeof window !== "undefined") {
-    window.clearTimeout(handle as number);
-    return;
-  }
-  const cancel = clearTimeout;
-  cancel(handle as ReturnType<typeof setTimeout>);
+  handle();
 }

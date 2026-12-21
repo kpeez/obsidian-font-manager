@@ -37,7 +37,7 @@ function quoteFamilyName(name: string): string {
 }
 
 function setSpecimenFontFamily(element: HTMLElement, fontFamily: string): void {
-  element.setCssProps({ "font-family": fontFamily });
+  element.setCssProps({ "--fm-specimen-font": fontFamily });
 }
 
 function makeElement<K extends keyof HTMLElementTagNameMap>(

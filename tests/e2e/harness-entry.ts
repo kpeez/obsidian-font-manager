@@ -652,7 +652,11 @@ function installCssHelpers(proto: {
       props: Record<string, string>
     ): void {
       for (const [key, value] of Object.entries(props)) {
-        this.style.setProperty(key, value);
+        if (value === "") {
+          this.style.removeProperty(key);
+        } else {
+          this.style.setProperty(key, value);
+        }
       }
     };
   }

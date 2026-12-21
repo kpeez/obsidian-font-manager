@@ -305,6 +305,7 @@
 .font-manager-settings .fm-picker-specimen {
   flex: 1 1 auto;
   min-width: 0;
+  font-family: var(--fm-specimen-font, inherit);
   font-size: 16px;
   line-height: 1.4;
   color: var(--text-normal);
@@ -436,6 +437,7 @@
 }
 
 .font-manager-settings .fm-picker-preview-specimen {
+  font-family: var(--fm-specimen-font, inherit);
   font-size: 19px;
   line-height: 1.35;
   color: var(--text-normal);
@@ -491,6 +493,7 @@
 }
 
 .font-manager-settings .fm-option-specimen {
+  font-family: var(--fm-specimen-font, inherit);
   font-size: 15px;
   line-height: 1.35;
   color: var(--text-normal);

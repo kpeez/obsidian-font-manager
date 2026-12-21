@@ -289,6 +289,11 @@ test.describe("settings UI harness", () => {
 
     await picker.getByTestId("role-picker-clear").click();
     await expect(trigger).toContainText("Default");
+    await expect
+      .poll(async () => (await computedFontFamily(specimen)).toLowerCase(), {
+        timeout: 5_000
+      })
+      .not.toContain("ibm-plex-sans");
 
     await trigger.click();
     await expect(pop).toBeVisible();
