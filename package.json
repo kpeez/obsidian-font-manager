@@ -1,6 +1,6 @@
 {
   "name": "obsidian-font-manager",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "High-performance Obsidian font manager with binary font metadata parsing, Google-Fonts-style live previews, and custom family aliases.",
   "main": "main.js",
   "type": "module",
