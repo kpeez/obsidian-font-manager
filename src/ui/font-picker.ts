@@ -36,6 +36,10 @@ function quoteFamilyName(name: string): string {
   return `"${name.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
 }
 
+function setSpecimenFontFamily(element: HTMLElement, fontFamily: string): void {
+  element.setCssProps({ "font-family": fontFamily });
+}
+
 function makeElement<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   className: string
@@ -410,12 +414,14 @@ export class FontPicker {
 
   private styleSpecimen(element: HTMLElement, family: FontFamilyRecord | null): void {
     if (family === null) {
-      element.style.fontFamily = "";
+      setSpecimenFontFamily(element, "");
       return;
     }
     const state = this.getPreviewStateSafe(family.familyId);
-    element.style.fontFamily =
-      state.kind === "ready" ? state.cssFamily : quoteFamilyName(family.effectiveName);
+    setSpecimenFontFamily(
+      element,
+      state.kind === "ready" ? state.cssFamily : quoteFamilyName(family.effectiveName)
+    );
   }
 
   private renderTrigger(): void {
@@ -856,7 +862,7 @@ export class FontPicker {
     specimen.textContent = this.options.host.getSettings().previewText;
     const state = this.getPreviewStateSafe(family.familyId);
     if (state.kind === "ready") {
-      specimen.style.fontFamily = state.cssFamily;
+      setSpecimenFontFamily(specimen, state.cssFamily);
     }
 
     const name = makeElement("span", "fm-option-name");
@@ -982,7 +988,7 @@ export class FontPicker {
       meta.textContent = `${family.effectiveName} · ${familyMetaLine(family)}`;
     } else {
       specimen.textContent = `${DEFAULT_FAMILY_LABEL} ${previewText}`;
-      specimen.style.fontFamily = "";
+      setSpecimenFontFamily(specimen, "");
       meta.textContent = "Obsidian default";
     }
   }
@@ -1060,7 +1066,7 @@ export class FontPicker {
     if (this.getCommittedFamilyId() === familyId) {
       this.syncTriggerSpecimen();
       if (state.kind === "ready") {
-        this.specimenElement.style.fontFamily = state.cssFamily;
+        setSpecimenFontFamily(this.specimenElement, state.cssFamily);
       }
     }
     if (!this.popoverOpen || this.optionsListElement === null) {
@@ -1070,13 +1076,16 @@ export class FontPicker {
     if (row !== null) {
       const specimen = row.querySelector(".fm-option-specimen");
       if (specimen !== null && specimen.nodeType === 1) {
-        (specimen as HTMLElement).style.fontFamily = state.kind === "ready" ? state.cssFamily : "";
+        setSpecimenFontFamily(
+          specimen as HTMLElement,
+          state.kind === "ready" ? state.cssFamily : ""
+        );
       }
     }
     if (this.highlightedFamilyId === familyId) {
       this.updatePreviewStrip();
       if (state.kind === "ready" && this.previewSpecimenElement !== null) {
-        this.previewSpecimenElement.style.fontFamily = state.cssFamily;
+        setSpecimenFontFamily(this.previewSpecimenElement, state.cssFamily);
       }
     }
   }

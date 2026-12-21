@@ -30,3 +30,39 @@ export class Plugin {
     return Promise.resolve();
   }
 }
+
+function installCssHelpers(proto: {
+  setCssProps?: (props: Record<string, string>) => void;
+  setCssStyles?: (styles: Partial<CSSStyleDeclaration>) => void;
+}): void {
+  if (typeof proto.setCssProps !== "function") {
+    proto.setCssProps = function (
+      this: HTMLElement | SVGElement,
+      props: Record<string, string>
+    ): void {
+      for (const [key, value] of Object.entries(props)) {
+        this.style.setProperty(key, value);
+      }
+    };
+  }
+  if (typeof proto.setCssStyles !== "function") {
+    proto.setCssStyles = function (
+      this: HTMLElement | SVGElement,
+      styles: Partial<CSSStyleDeclaration>
+    ): void {
+      const styleRecord = this.style as unknown as Record<string, string>;
+      for (const [key, value] of Object.entries(styles)) {
+        if (typeof value === "string") {
+          styleRecord[key] = value;
+        }
+      }
+    };
+  }
+}
+
+if (typeof HTMLElement !== "undefined") {
+  installCssHelpers(HTMLElement.prototype);
+}
+if (typeof SVGElement !== "undefined") {
+  installCssHelpers(SVGElement.prototype);
+}

@@ -642,7 +642,38 @@ function applyDomInfo(el: Element, info?: DomElementInfo | SvgElementInfo | stri
   }
 }
 
+function installCssHelpers(proto: {
+  setCssProps?: (props: Record<string, string>) => void;
+  setCssStyles?: (styles: Partial<CSSStyleDeclaration>) => void;
+}): void {
+  if (typeof proto.setCssProps !== "function") {
+    proto.setCssProps = function (
+      this: HTMLElement | SVGElement,
+      props: Record<string, string>
+    ): void {
+      for (const [key, value] of Object.entries(props)) {
+        this.style.setProperty(key, value);
+      }
+    };
+  }
+  if (typeof proto.setCssStyles !== "function") {
+    proto.setCssStyles = function (
+      this: HTMLElement | SVGElement,
+      styles: Partial<CSSStyleDeclaration>
+    ): void {
+      const styleRecord = this.style as unknown as Record<string, string>;
+      for (const [key, value] of Object.entries(styles)) {
+        if (typeof value === "string") {
+          styleRecord[key] = value;
+        }
+      }
+    };
+  }
+}
+
 function installObsidianDomGlobals(): void {
+  installCssHelpers(HTMLElement.prototype);
+  installCssHelpers(SVGElement.prototype);
   const win = window as unknown as Record<string, unknown>;
   if (!("activeDocument" in win)) {
     win["activeDocument"] = document;
