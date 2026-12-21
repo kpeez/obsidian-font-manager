@@ -37,10 +37,17 @@ import { buildLibrarySnapshot, type RawScannedFace } from "./registry";
 // can supply plain fakes.
 // ---------------------------------------------------------------------------
 
-export interface ScannerTFile {
+export interface ScannerAbstractFile {
   readonly path: string;
+}
+
+export interface ScannerTFile extends ScannerAbstractFile {
   readonly extension?: string;
   readonly stat?: { readonly size: number; readonly mtime: number; readonly ctime?: number };
+}
+
+export interface ScannerTFolder extends ScannerAbstractFile {
+  readonly children: readonly ScannerAbstractFile[];
 }
 
 export interface ScannerAdapterLike {
@@ -56,7 +63,7 @@ export interface ScannerAdapterLike {
 
 export interface ScannerVaultLike {
   readonly configDir: string;
-  getFiles(): readonly ScannerTFile[];
+  getAbstractFileByPath?(path: string): ScannerAbstractFile | null;
   readBinary?(file: ScannerTFile): Promise<ArrayBuffer>;
   createBinary?(path: string, data: ArrayBuffer): Promise<unknown>;
   adapter: ScannerAdapterLike;
@@ -104,6 +111,10 @@ const VAULT_WATCH_EVENTS = ["create", "delete", "rename", "modify"] as const;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isScannerFolder(entry: ScannerAbstractFile): entry is ScannerTFolder {
+  return isRecord(entry) && Array.isArray(entry.children);
 }
 
 function formatForExtension(ext: string): FontFormat | null {
@@ -480,41 +491,37 @@ export class FontScanner {
   // Any other vault folder stands alone. An absolute folder is desktop-only.
   private resolveScanFolders(fontsFolder: string): {
     vaultFolders: string[];
-    includeConfigFolder: boolean;
     absoluteFolder: string | null;
   } {
     const trimmed = fontsFolder.trim();
     if (trimmed.length === 0) {
       return {
         vaultFolders: [DEFAULT_FONTS_FOLDER, this.configFontsFolder()],
-        includeConfigFolder: true,
         absoluteFolder: null
       };
     }
     const classified = classifyFolderPath(trimmed);
     if (classified !== null && classified.kind === "absolute") {
-      return { vaultFolders: [], includeConfigFolder: false, absoluteFolder: classified.path };
+      return { vaultFolders: [], absoluteFolder: classified.path };
     }
     if (classified !== null && classified.kind === "vault") {
       const folder = normalizePath(classified.path);
       if (folder === DEFAULT_FONTS_FOLDER) {
         return {
           vaultFolders: [DEFAULT_FONTS_FOLDER, this.configFontsFolder()],
-          includeConfigFolder: true,
           absoluteFolder: null
         };
       }
-      return { vaultFolders: [folder], includeConfigFolder: false, absoluteFolder: null };
+      return { vaultFolders: [folder], absoluteFolder: null };
     }
     const vaultPath = parseVaultPath(trimmed);
     if (vaultPath !== null) {
       return {
         vaultFolders: [normalizePath(vaultPath)],
-        includeConfigFolder: false,
         absoluteFolder: null
       };
     }
-    return { vaultFolders: [], includeConfigFolder: false, absoluteFolder: null };
+    return { vaultFolders: [], absoluteFolder: null };
   }
 
   private resolveVaultFolder(fontsFolder: string): string {
@@ -525,34 +532,31 @@ export class FontScanner {
     return normalizePath(DEFAULT_FONTS_FOLDER);
   }
 
-  private async enumerateVaultFolders(
-    folders: readonly string[],
-    includeConfigFolder: boolean,
-    warn: (message: string) => void
-  ): Promise<EnumeratedFontFile[]> {
-    const byKey = new Map<string, EnumeratedFontFile>();
-    const add = (file: EnumeratedFontFile): void => {
-      const key = cacheKeyFor(file);
-      if (!byKey.has(key)) {
-        byKey.set(key, file);
+  private collectIndexedEntry(
+    root: ScannerAbstractFile,
+    add: (file: EnumeratedFontFile) => void
+  ): void {
+    const stack: ScannerAbstractFile[] = [root];
+    while (stack.length > 0) {
+      const entry = stack.pop();
+      if (entry === undefined) {
+        break;
       }
-    };
-
-    let indexed: readonly ScannerTFile[] = [];
-    try {
-      indexed = this.vault.getFiles() ?? [];
-    } catch {
-      warn("Could not list vault files.");
-    }
-    for (const file of indexed) {
-      const path = normalizePath(file.path);
-      const format =
-        (file.extension !== undefined ? formatForExtension(file.extension) : null) ??
-        formatForPath(path);
-      if (format === null) {
+      if (isScannerFolder(entry)) {
+        for (let i = entry.children.length - 1; i >= 0; i -= 1) {
+          const child = entry.children[i];
+          if (child !== undefined) {
+            stack.push(child);
+          }
+        }
         continue;
       }
-      if (!folders.some((folder) => matchesFolder(path, folder))) {
+      const file: ScannerTFile = entry;
+      const path = normalizePath(file.path);
+      const format =
+        (typeof file.extension === "string" ? formatForExtension(file.extension) : null) ??
+        formatForPath(path);
+      if (format === null) {
         continue;
       }
       add({
@@ -563,27 +567,45 @@ export class FontScanner {
         format
       });
     }
+  }
 
-    if (includeConfigFolder) {
-      const configFolder = this.configFontsFolder();
-      if (await this.vaultPathExists(configFolder)) {
-        const fromConfig = await this.walkVaultFolder(configFolder, warn);
-        for (const file of fromConfig) {
-          add(file);
+  private async enumerateVaultFolders(
+    folders: readonly string[],
+    warn: (message: string) => void
+  ): Promise<EnumeratedFontFile[]> {
+    const byKey = new Map<string, EnumeratedFontFile>();
+    const add = (file: EnumeratedFontFile): void => {
+      const key = cacheKeyFor(file);
+      if (!byKey.has(key)) {
+        byKey.set(key, file);
+      }
+    };
+
+    for (const folder of folders) {
+      let indexedEntry: ScannerAbstractFile | null = null;
+      let indexedLookupDone = false;
+      if (typeof this.vault.getAbstractFileByPath === "function") {
+        try {
+          indexedEntry = this.vault.getAbstractFileByPath(folder);
+          indexedLookupDone = true;
+        } catch {
+          warn(`Could not list fonts folder: ${folder}`);
         }
       }
-    }
-    const configRoot = normalizePath(this.vault.configDir);
-    for (const folder of folders) {
-      if (matchesFolder(folder, configRoot) && (!includeConfigFolder || folder !== this.configFontsFolder())) {
+      if (indexedEntry !== null) {
+        this.collectIndexedEntry(indexedEntry, add);
+        continue;
+      }
+      if (indexedLookupDone || typeof this.vault.getAbstractFileByPath !== "function") {
         if (await this.vaultPathExists(folder)) {
-          const fromExplicitConfig = await this.walkVaultFolder(folder, warn);
-          for (const file of fromExplicitConfig) {
+          const fromAdapter = await this.walkVaultFolder(folder, warn);
+          for (const file of fromAdapter) {
             add(file);
           }
         }
       }
     }
+
     return [...byKey.values()];
   }
 
@@ -710,7 +732,7 @@ export class FontScanner {
     const resolved = this.resolveScanFolders(fontsFolder);
     const enumerated =
       resolved.vaultFolders.length > 0
-        ? await this.enumerateVaultFolders(resolved.vaultFolders, resolved.includeConfigFolder, warn)
+        ? await this.enumerateVaultFolders(resolved.vaultFolders, warn)
         : [];
     const desktopFiles =
       resolved.absoluteFolder !== null
@@ -991,7 +1013,10 @@ export class FontScanner {
       // Fall through to the indexed file list.
     }
     try {
-      return this.vault.getFiles().some((file) => normalizePath(file.path) === path);
+      if (typeof this.vault.getAbstractFileByPath === "function") {
+        return this.vault.getAbstractFileByPath(path) !== null;
+      }
+      return false;
     } catch {
       return false;
     }

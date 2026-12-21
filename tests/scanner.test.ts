@@ -1,7 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { buildSyntheticSfnt } from "./helpers/font-fixtures";
 import type { LibrarySnapshot, VaultPath, AbsolutePath } from "../src/types";
-import { FontScanner, type ScannerHostPort, type ScanProgress } from "../src/fonts/scanner";
+import {
+  FontScanner,
+  type ScannerHostPort,
+  type ScannerTFile,
+  type ScannerTFolder,
+  type ScanProgress
+} from "../src/fonts/scanner";
 
 const desktopState = vi.hoisted(() => ({
   entries: new Map<string, { bytes: Uint8Array; mtime: number; isDirectory: boolean }>()
@@ -245,6 +251,39 @@ interface Harness {
   fireVaultEvent: (name: string) => void;
 }
 
+function buildIndexedEntry(
+  adapter: FakeAdapter,
+  targetPath: string
+): ScannerTFile | ScannerTFolder | null {
+  if (targetPath === CONFIG_DIR || targetPath.startsWith(`${CONFIG_DIR}/`)) {
+    return null;
+  }
+  const entry = adapter.entries.get(targetPath);
+  if (entry === undefined) {
+    return null;
+  }
+  if (!entry.isDir) {
+    return {
+      path: targetPath,
+      extension: targetPath.slice(targetPath.lastIndexOf(".") + 1).toLowerCase(),
+      stat: { size: entry.bytes.byteLength, mtime: entry.mtime }
+    };
+  }
+  const children: Array<ScannerTFile | ScannerTFolder> = [];
+  for (const candidate of [...adapter.entries.keys()].sort()) {
+    const slash = candidate.lastIndexOf("/");
+    const parent = slash < 0 ? "" : candidate.slice(0, slash);
+    if (parent !== targetPath) {
+      continue;
+    }
+    const child = buildIndexedEntry(adapter, candidate);
+    if (child !== null) {
+      children.push(child);
+    }
+  }
+  return { path: targetPath, children };
+}
+
 function makeHarness(options?: { isDesktop?: boolean }): Harness {
   const adapter = new FakeAdapter();
   const warnings: string[] = [];
@@ -252,14 +291,8 @@ function makeHarness(options?: { isDesktop?: boolean }): Harness {
   let offCount = 0;
   const vault = {
     configDir: CONFIG_DIR,
-    getFiles: () =>
-      [...adapter.entries.entries()]
-        .filter(([path, entry]) => !entry.isDir && !path.startsWith(`${CONFIG_DIR}/`))
-        .map(([path, entry]) => ({
-          path,
-          extension: path.slice(path.lastIndexOf(".") + 1).toLowerCase(),
-          stat: { size: entry.bytes.byteLength, mtime: entry.mtime }
-        })),
+    getAbstractFileByPath: (path: string): ScannerTFile | ScannerTFolder | null =>
+      buildIndexedEntry(adapter, path),
     adapter,
     on: (name: string, cb: () => void): { off: () => void } => {
       const list = handlers.get(name) ?? [];
@@ -396,6 +429,70 @@ describe("FontScanner vault scan", () => {
     expect(familyNames(result)).toEqual(["DM Sans"]);
     expect(faceSources(result)).toEqual(["binary"]);
   });
+
+  it("queries only the configured folder via getAbstractFileByPath without whole-vault enumeration", async () => {
+    const adapter = new FakeAdapter();
+    adapter.seedFile("custom-fonts/GeistSerif-Regular.ttf", geistSerifBytes());
+    adapter.seedFile("other/IgnoredFamily-Regular.ttf", ibmPlexBytes());
+
+    const queriedPaths: string[] = [];
+    const scanner = new FontScanner({
+      app: {
+        vault: {
+          configDir: CONFIG_DIR,
+          getAbstractFileByPath: (path: string): ScannerTFile | ScannerTFolder | null => {
+            queriedPaths.push(path);
+            return buildIndexedEntry(adapter, path);
+          },
+          adapter
+        }
+      },
+      manifestDir: MANIFEST_DIR,
+      isDesktop: false
+    });
+
+    const result = await scanner.scan("custom-fonts");
+    scanner.dispose();
+
+    expect(queriedPaths).toEqual(["custom-fonts"]);
+    expect(familyNames(result)).toEqual(["Geist Serif"]);
+  });
+
+  it("checks path existence via getAbstractFileByPath when adapter checks fail", async () => {
+    const adapter = new FakeAdapter();
+    const original = geistSerifBytes();
+    const replacement = dmSansBytes();
+    adapter.seedFile("fonts/Geist.ttf", original);
+
+    const queriedPaths: string[] = [];
+    const scanner = new FontScanner({
+      app: {
+        vault: {
+          configDir: CONFIG_DIR,
+          getAbstractFileByPath: (path: string): ScannerTFile | ScannerTFolder | null => {
+            queriedPaths.push(path);
+            return buildIndexedEntry(adapter, path);
+          },
+          adapter: {
+            list: (path) => adapter.list(path),
+            stat: () => Promise.reject(new Error("stat unavailable")),
+            readBinary: (path) => adapter.readBinary(path),
+            writeBinary: (path, data) => adapter.writeBinary(path, data),
+            mkdir: (path) => adapter.mkdir(path)
+          }
+        }
+      },
+      manifestDir: MANIFEST_DIR,
+      isDesktop: false
+    });
+
+    const result = await scanner.importFiles("fonts", [fakeFile("Geist.ttf", replacement)]);
+    scanner.dispose();
+
+    expect(result.imported).toEqual(["fonts/Geist (1).ttf"]);
+    expect(queriedPaths).toContain("fonts/Geist.ttf");
+    expect(queriedPaths).toContain("fonts/Geist (1).ttf");
+  });
 });
 
 describe("FontScanner cache", () => {
@@ -491,14 +588,8 @@ describe("FontScanner cache", () => {
 function makeRestartVault(adapter: FakeAdapter) {
   return {
     configDir: CONFIG_DIR,
-    getFiles: () =>
-      [...adapter.entries.entries()]
-        .filter(([path, entry]) => !entry.isDir && !path.startsWith(`${CONFIG_DIR}/`))
-        .map(([path, entry]) => ({
-          path,
-          extension: path.slice(path.lastIndexOf(".") + 1).toLowerCase(),
-          stat: { size: entry.bytes.byteLength, mtime: entry.mtime }
-        })),
+    getAbstractFileByPath: (path: string): ScannerTFile | ScannerTFolder | null =>
+      buildIndexedEntry(adapter, path),
     adapter
   };
 }
