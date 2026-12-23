@@ -16,12 +16,18 @@ export default defineConfig([
   ]),
   ...obsidianmd.configs.recommended,
   {
-    files: ["**/*.{ts,mts,cts}"],
+    // The first file that ESLint parses sets these options for the whole run, so every file needs the same ones.
+    files: ["**/*.{ts,mts,cts}", "eslint.config.mjs"],
     languageOptions: {
       parserOptions: {
-        projectService: true
+        projectService: {
+          allowDefaultProject: ["eslint.config.mjs"]
+        }
       }
-    },
+    }
+  },
+  {
+    files: ["**/*.{ts,mts,cts}"],
     rules: {
       "@typescript-eslint/no-explicit-any": "error",
       "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }]
@@ -44,16 +50,6 @@ export default defineConfig([
     files: ["tests/**/*.ts"],
     rules: {
       "no-restricted-globals": "off"
-    }
-  },
-  {
-    files: ["eslint.config.mjs"],
-    languageOptions: {
-      parserOptions: {
-        projectService: {
-          allowDefaultProject: ["eslint.config.mjs"]
-        }
-      }
     }
   }
 ]);
