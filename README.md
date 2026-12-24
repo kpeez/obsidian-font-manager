@@ -57,6 +57,10 @@ bun run test:e2e   # Playwright Chromium UI and 520-family scale suite
 
 Build outputs `main.js` at the repository root alongside `manifest.json` and `styles.css`.
 
+Checks run locally, not on pull requests. Before a merge, run `.githooks/check merge` in a clean checkout, or `repo-checks run merge` if you have the shared push hook.
+
+To release, set the new version in `manifest.json`, `package.json`, and `versions.json`, merge, then push a tag equal to that version. [`release.yml`](.github/workflows/release.yml) runs `bun run check`, attests the build, and publishes the GitHub Release.
+
 ## License
 
 MIT License. See [LICENSE](LICENSE).

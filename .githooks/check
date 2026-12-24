@@ -1,0 +1,14 @@
+#!/bin/sh
+# Check this repository: `.githooks/check push` or `.githooks/check merge`.
+# Everything takes seconds, so both levels run all of it: a locked install, then `bun run check`.
+set -eu
+
+case "${1:-}" in
+  push | merge) ;;
+  *) echo "usage: .githooks/check push|merge" >&2; exit 2 ;;
+esac
+
+cd "$(dirname "$0")/.."
+export VITEST_MAX_WORKERS=4 GOMAXPROCS=4
+bun install --frozen-lockfile --no-progress --no-summary
+bun run --silent check
